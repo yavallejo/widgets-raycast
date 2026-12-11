@@ -25,6 +25,12 @@ Workspace for building Raycast widget extensions (Root Search cards). The specia
 
 No global `ray` CLI is installed; use `npm run` scripts or `npx`.
 
+## Layout
+
+- **One folder per extension**, named after the extension (`package.json` `name`), as a sibling under this workspace root: `token-meter/`, `<next-widget>/`, …
+- Extension files (`package.json`, `src/`, `assets/`) never go in the workspace root. The root only holds workspace infrastructure (`AGENTS.md`, `.opencode/`, `docs/`, `README.md` with the extension index).
+- Run every per-extension command from inside its folder (`cd token-meter && npm run dev`).
+
 ## Conventions
 
 - Widget `name` in `widgets[]` matches `src/widgets/<name>.tsx` exactly (kebab-case).

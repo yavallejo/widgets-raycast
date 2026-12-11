@@ -84,15 +84,28 @@ function placeholders(
 }
 
 function monthGauge(local: OpenCodeMonth, zenHint?: string): GaugeSpec {
+  const title = gaugeTitle("opencode", "month");
+  const detail = `in ${formatTokens(local.inputTokens)} · out ${formatTokens(local.outputTokens)} · cache ${formatTokens(
+    local.cacheReadTokens + local.cacheWriteTokens,
+  )}`;
+  if (zenHint) {
+    // card must say WHY the plan % is missing, not only in the tooltip
+    return {
+      id: "opencode-month",
+      title,
+      value: formatTokens(local.total),
+      subtitle: `${title} — ${zenHint}`,
+      color: "blue",
+      tooltip: `cost $${local.costUsd.toFixed(2)} · ${local.sessions} sessions · ${detail}`,
+    };
+  }
   return {
     id: "opencode-month",
-    title: gaugeTitle("opencode", "month"),
+    title,
     value: formatTokens(local.total),
     subtitle: `cost $${local.costUsd.toFixed(2)} · ${local.sessions} sessions`,
     color: "blue",
-    tooltip: `in ${formatTokens(local.inputTokens)} · out ${formatTokens(local.outputTokens)} · cache ${formatTokens(
-      local.cacheReadTokens + local.cacheWriteTokens,
-    )}${zenHint ? ` · ${zenHint}` : ""}`,
+    tooltip: detail,
   };
 }
 
@@ -183,6 +196,8 @@ export function composeGauges(
     // ring+icon renders value+subtitle and HIDES the title → keep the account
     // identity visible by moving it to the subtitle; details go to the tooltip.
     if (g.isStale) return { ...g, icon };
+    // subtitle already carries "<title> — <hint>" (e.g. local gauge + expired zen key)
+    if (g.subtitle?.startsWith(g.title)) return { ...g, icon };
     return {
       ...g,
       icon,

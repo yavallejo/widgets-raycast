@@ -201,7 +201,7 @@ describe("composeGauges", () => {
     expect(g.some((x) => x.id === "fps-weekly")).toBe(true);
   });
 
-  it("zen expired key never hides behind local data — hint reaches the tooltip", () => {
+  it("zen expired key never hides behind local data — hint reaches the card subtitle", () => {
     const staleZen: GaugeSpec = {
       id: "opencode-plan",
       title: "OpenCode · Plan",
@@ -214,10 +214,12 @@ describe("composeGauges", () => {
       fps: ok(disabledUsage, "fps"),
       opencode: { zen: staleZen, local: localMonth, hasKey: true },
     };
-    const g = composeGauges(r, PREFS, NOW);
+    const g = composeGauges(r, PREFS, NOW, { opencode: "https://opencode.ai" });
     const oc = g.find((x) => x.id === "opencode-month");
     expect(oc?.value).toBe("4.5K"); // local data still shown
-    expect(`${oc?.tooltip}${oc?.subtitle}`).toMatch(/key/i); // with the expiry hint present
+    expect(oc?.subtitle).toContain("OpenCode · Month"); // identity survives
+    expect(oc?.subtitle).toMatch(/API key invalid/i); // and so does the reason
+    expect(oc?.tooltip).toContain("$1.20"); // cost detail moved to tooltip
   });
 });
 

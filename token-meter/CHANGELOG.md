@@ -1,5 +1,11 @@
 # Token Meter Changelog
 
+## [1.0.1] - 2026-12-11
+
+### Fixed
+
+- OpenCode month gauge now surfaces an expired/invalid Console API key on the card subtitle (identity + reason), with cost/session details moved to the tooltip — previously only the identity was visible and the reason hid behind the local-data fallback.
+
 ## [1.0.0] - 2026-12-11
 
 ### Added
