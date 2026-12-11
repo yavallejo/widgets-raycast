@@ -1,0 +1,100 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "token-meter",
+  "title": "Token Meter",
+  "description": "See remaining usage across your AI accounts — Claude personal, Claude work, and OpenCode — at a glance in Root Search.",
+  "icon": "meter.png",
+  "author": "yan_vallejo",
+  "platforms": [
+    "macOS"
+  ],
+  "categories": [
+    "Developer Tools"
+  ],
+  "license": "MIT",
+  "commands": [],
+  "widgets": [
+    {
+      "name": "token-meter",
+      "title": "Token Meter",
+      "description": "Plan usage across your AI accounts (Claude yan/fps, OpenCode) with 5-hour and weekly windows plus credits.",
+      "icon": "meter.png",
+      "interval": "10m",
+      "preferences": [
+        {
+          "name": "claudeYanDir",
+          "title": "Claude personal config dir",
+          "description": "CLAUDE_CONFIG_DIR of your personal account (claude-yan alias). Used to locate Keychain credentials and usage logs.",
+          "type": "textfield",
+          "required": false,
+          "placeholder": "~/.claude-yan",
+          "default": "~/.claude-yan"
+        },
+        {
+          "name": "claudeFpsDir",
+          "title": "Claude work config dir",
+          "description": "CLAUDE_CONFIG_DIR of your work account (claude-fps alias).",
+          "type": "textfield",
+          "required": false,
+          "placeholder": "~/.claude-fps",
+          "default": "~/.claude-fps"
+        },
+        {
+          "name": "opencodeConsoleKey",
+          "title": "OpenCode Console API key",
+          "description": "Optional. A Usage:Read key from opencode.ai/console/account#api-keys — enables USD balance and monthly budget gauges.",
+          "type": "password",
+          "required": false,
+          "placeholder": "oc_sk_..."
+        },
+        {
+          "name": "showYan",
+          "label": "Show Claude personal account (yan)",
+          "title": "Visible accounts",
+          "description": "Toggle which accounts appear on the card.",
+          "type": "checkbox",
+          "required": false,
+          "default": true
+        },
+        {
+          "name": "showFps",
+          "label": "Show Claude work account (fps)",
+          "title": "",
+          "description": "Toggle which accounts appear on the card.",
+          "type": "checkbox",
+          "required": false,
+          "default": true
+        },
+        {
+          "name": "showOpenCode",
+          "label": "Show OpenCode account",
+          "title": "",
+          "description": "Toggle which accounts appear on the card.",
+          "type": "checkbox",
+          "required": false,
+          "default": true
+        }
+      ]
+    }
+  ],
+  "dependencies": {
+    "@raycast/api": "^2.0.0",
+    "@raycast/utils": "^2.0.0",
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@raycast/eslint-config": "^2.0.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "eslint": "^9.0.0",
+    "typescript": "^5.6.0",
+    "vitest": "^3.0.0"
+  },
+  "scripts": {
+    "dev": "ray develop",
+    "build": "ray build -e dist",
+    "lint": "ray lint",
+    "test": "vitest run --passWithNoTests"
+  },
+  "version": "1.0.0"
+}

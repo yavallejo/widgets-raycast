@@ -1,0 +1,51 @@
+{
+  "five_hour": {
+    "utilization": 1,
+    "resets_at": "2026-12-11T03:59:59.672563+00:00"
+  },
+  "seven_day": {
+    "utilization": 17,
+    "resets_at": "2026-12-12T18:59:59.672585+00:00"
+  },
+  "seven_day_opus": {
+    "utilization": 4,
+    "resets_at": "2026-12-12T18:59:59.672585+00:00"
+  },
+  "seven_day_sonnet": null,
+  "extra_usage": {
+    "is_enabled": true,
+    "monthly_limit": 10000,
+    "used_credits": 2500,
+    "utilization": 25,
+    "currency": "USD",
+    "decimal_places": 2,
+    "disabled_reason": null,
+    "user_disabled": false,
+    "spend_limit_reached": false,
+    "credits_can_pay": "no",
+    "credits_ever_enabled": true,
+    "daily": null,
+    "weekly": null
+  },
+  "spend": {
+    "used": { "amount_minor": 2500, "currency": "USD", "exponent": 2 },
+    "limit": { "amount_minor": 10000, "currency": "USD", "exponent": 2 },
+    "percent": 25,
+    "severity": "normal",
+    "enabled": true
+  },
+  "limits": [
+    {
+      "kind": "weekly_scoped",
+      "group": "opus",
+      "percent": 4,
+      "severity": "normal",
+      "resets_at": "2026-12-12T18:59:59.672585+00:00",
+      "scope": "org",
+      "is_active": true
+    }
+  ],
+  "message_limit": 120,
+  "usage_scopes": ["claude_ai", "claude_code"],
+  "member_dashboard_available": false
+}

@@ -1,76 +1,78 @@
-# Token Meter — Diseño (2026-12-10)
+# Token Meter — Design (2026-12-10)
 
-## Intento
+> Language ruling (user directive): all artifacts in English; the human-facing chat is Spanish.
 
-Una tarjeta en Raycast Root Search que responde de un vistazo: **"¿cuánto me queda en cada cuenta de IA hoy?"** — tres cuentas: `claude-yan` (personal, plan), `claude-fps` (trabajo, plan + créditos extra) y `opencode-go` (personal, plan Go). Métrica primaria: % de ventana usada (5h y semanal) con hora de reset. Métrica secundaria: dólares cuando existen (créditos fps; balance Zen si hay API key) y tokens del mes desde datos locales.
+## Intent
 
-Para quién: Yan, un usuario con ~20 segundos de atención sobre la tarjeta. Si tiene que pensar o configurar algo cada día, el widget fracasó.
+A single card in Raycast Root Search that answers: **"how much is left on each of my AI accounts right now?"** — three accounts: `claude-yan` (personal, plan), `claude-fps` (work, plan + extra credits) and `opencode-go` (personal, Go plan). Primary metric: window utilization % (5-hour and weekly) with reset time. Secondary: dollars where they exist (fps credits; Zen balance when an API key is set) and monthly tokens from local data.
 
-## Fuentes de datos (verificadas en vivo en esta máquina, 2026-12-10)
+For whom: Yan, ~20 seconds of attention on the card. If they have to think or configure anything daily, the widget failed.
 
-| Cuenta | Fuente | Qué da | Riesgo |
+## Data sources (verified live on this machine, 2026-12-10)
+
+| Account | Source | What it yields | Risk |
 | --- | --- | --- | --- |
-| claude-yan / claude-fps | macOS Keychain: servicio `Claude Code-credentials-<sha256(CLauDE_CONFIG_DIR)[0:8]>` → JSON `claudeAiOauth.accessToken` → `GET https://api.anthropic.com/api/oauth/usage` (Bearer + `anthropic-beta: oauth-2025-04-20`) | `five_hour.{utilization,resets_at}`, `seven_day.{…}`, `extra_usage`, `spend` (USD), `limits[]` (ventanas por modelo) | **Endpoint no documentado y rate-limited** por Anthropic → cachear, tolerar 429/5xx mostrando último valor con `isStale` |
-| opencode-go (tokens locales) | `sqlite3 ~/.local/share/opencode/opencode.db` (CLI de macOS, lectura): tabla `message`, `data` JSON con `tokens.{input,output,…}` y `cost` por mensaje, filtrado por `time_created` al mes en curso | Tokens del mes (input/output/cache) y costo registrado en esta máquina | DB puede estar en uso (WAL) — lectura concurrente es segura; costo 0 en plan Go (no es un bug) |
-| opencode-go (plan/USD) | `GET https://opencode.ai/zen/go/v1/usage` con API key de Console (campo `password` de preferences) + endpoints Console `/console/api/billing/status` | Ventanas del plan Go, balance $, límite mensual | La key actual está **expirada**; sin key válida → fallback: solo tokens locales + aviso en el subtítulo |
+| claude-yan / claude-fps | macOS Keychain: service `Claude Code-credentials-<sha256(configDirPath)[0:8]>` → JSON `claudeAiOauth.accessToken` → `GET https://api.anthropic.com/api/oauth/usage` (Bearer + `anthropic-beta: oauth-2025-04-20`) | `five_hour.{utilization,resets_at}`, `seven_day.{…}`, `extra_usage`, `spend` (USD), `limits[]` (per-model windows) | **Undocumented, rate-limited endpoint** → cache, tolerate 429/5xx by showing last value with `isStale` |
+| opencode-go (local tokens) | `sqlite3 ~/.local/share/opencode/opencode.db` (macOS CLI, `-readonly`): V2 stores per-session aggregates in **`session_v2`** (`cost`, `tokens_input/output/reasoning`, `tokens_cache_read/write`, `time_created`); older builds used `session`. Summed for the current UTC month | Month tokens (input/output/cache) and recorded cost on this machine | DB may be busy (WAL) — concurrent reads are safe; cost 0 on the Go plan (not a bug) |
+| opencode-go (plan/USD) | `GET https://opencode.ai/zen/go/v1/usage` with a Console API key (widget `password` preference) + Console billing endpoints | Go plan windows, balance $, monthly limit | The current key is **expired**; without a valid key → fallback: local tokens only + a hint in the subtitle |
 
-## Métricas honestas (anti-goals)
+## Honest metrics (anti-goals)
 
-- Claude NO expone "$ restante" ni tokens absolutos del plan — es tarifa plana. La tarjeta muestra % de ventana + reset; **no inventar** una conversión a dólares para los planes.
-- No se pide al usuario pegar tokens: las credenciales Claude ya viven en el Keychain (el widget solo las lee); la única configuración posible es la API key opcional de OpenCode Console (preference `password`).
-- Sin mutaciones en load: el widget solo lee; todo lo interactivo (abrir páginas, reintentar) va en acciones.
+- Claude does NOT expose "$ remaining" or absolute plan tokens — it is a flat fee. The card shows window % + reset; **never invent** a dollar conversion for plans.
+- The user never pastes tokens: Claude credentials already live in the Keychain (the widget only reads them); the only possible configuration is the optional OpenCode Console key (a `password` preference).
+- No mutations on load: the widget only reads; everything interactive (open pages, retry) lives in actions.
 
-## Forma del widget
+## Widget shape
 
-Extensión **`token-meter/`** en este workspace, un solo widget declarado en `widgets[]`:
+Extension **`token-meter/`** in this workspace, one widget declared in `widgets[]`:
 
-- **Template**: `Widget.Gauges` (decisión del usuario: una tarjeta, anillos por cuenta/ventana). `variant: ring`.
-- **Items** (orden = importancia, máx. 4 por página ancha):
-  1. `yan · semanal` — value `% restante`, subtitle `reset 2:00pm`, color según severidad (verde <60%, ámbar, rojo ≥90%).
-  2. `yan · sesión` — idem para `five_hour`.
-  3. `fps · semanal`, 4. `fps · sesión` — mismos datos de la cuenta de trabajo.
-  5. (condicional) `fps · créditos` — `fraction = spend.percent/100`, `value` USD disponibles; solo si `extra_usage.is_enabled`.
-  6. (condicional) `opencode · mes` — `value` tokens del mes ("12.4M") o % del presupuesto si hay key; `subtitle` balance $ o "set API key"; sin lectura de ventana → `fraction` omitido.
-- **Actions**: por ítem — `OpenInBrowser` a la página de uso de esa cuenta (claude.ai/settings/usage u opencode.ai/console) + `CopyToClipboard` del detalle JSON resumido. Card: `Refresh Now` (revalida el hook) y un `Action` "Detalles locales" que muestra `showHUD` con tokens del mes por cuenta (HUD solo desde acción ✓).
-- **Empty/error**: un `Widget.EmptyState` reutilizado: sin lecturas → "Sin datos todavía" + Refresh; key Claude ausente (nunca iniciaste sesión en esa cuenta) → "Configura claude-yan" abriendo extension prefs desde acción; fallo de red → gauges previos con `isStale` + tooltip.
-- **Manifest**: `interval: "10m"` (Anthropic rate-limit; el plan semanal casi no se mueve), preferences: `claudeYanDir`/`claudeFpsDir` (textfield con default `~/.claude-yan`/`~/.claude-fps`), `opencodeConsoleKey` (password, required: false), toggles `showYan`/`showFps`/`showOpenCode` (checkbox, default on).
+- **Template**: `Widget.Gauges` (user decision: one card, rings per account/window). `variant: ring`.
+- **Items** (order = importance, max 4 per wide page):
+  1. `yan · weekly` — value = `% left`, subtitle = reset time, color by severity (green <60%, orange, red ≥90%).
+  2. `yan · 5h` — same for `five_hour`.
+  3. `fps · weekly`, 4. `fps · 5h` — same data for the work account.
+  5. (conditional) `fps · credits` — `fraction = used/limit`, USD values from `extra_usage`/`spend`; only when `extra_usage.is_enabled`.
+  6. (conditional) `opencode · month` — value = month tokens ("12.4M") or budget % when a key works; subtitle = balance $ or "add API key"; no window reading → `fraction` omitted.
+- **Actions**: per item — `OpenInBrowser` to that account's usage page (claude.ai/settings/usage or opencode.ai/console) + `CopyToClipboard` of a compact JSON detail. Card: `Refresh Now` (revalidate the hook) and a "Local details" action showing `showHUD` with per-account month tokens (HUD only from actions ✓).
+- **Empty/error**: one `Widget.EmptyState` reused: no readings → "No data yet" + Refresh; Claude token missing (never logged into that account) → "Sign in with claude-yan once" with an open-preferences action; network failure → previous gauges with `isStale` + tooltip.
+- **Manifest**: `interval: "10m"` (Anthropic rate limits; weekly windows barely move), preferences: `claudeYanDir`/`claudeFpsDir` (textfield, default `~/.claude-yan`/`~/.claude-fps`), `opencodeConsoleKey` (password, required: false), toggles `showYan`/`showFps`/`showOpenCode` (checkbox, default on).
 
-## Arquitectura (dentro de src/widgets/token-meter.tsx + módulos)
+## Architecture (src/widgets/token-meter.tsx + modules)
 
 ```
 token-meter/
 ├── package.json            # widgets[]: name "token-meter", interval 10m, prefs
 ├── src/
-│   ├── widgets/token-meter.tsx   # UI: compone gauges desde el estado
-│   ├── lib/credentials.ts  # keychain: hash-suffix → security CLI → accessToken (nunca lo loguea)
-│   ├── lib/claudeUsage.ts  # fetch oauth/usage + normalizador (fixture-testable)
-│   ├── lib/opencodeLocal.ts# sqlite3 CLI → tokens/coste del mes (SQL parametrizado por fecha)
-│   ├── lib/opencodeZen.ts  # GET zen/go/v1/usage (+billing status) si hay key
-│   └── lib/model.ts        # tipos: AccountReading → GaugeSpec {title,value,fraction,color,subtitle,tooltip,stale,links[]}
+│   ├── widgets/token-meter.tsx   # UI: composes gauges from state
+│   ├── lib/credentials.ts  # keychain: hash-suffix → security CLI → accessToken (never logs it)
+│   ├── lib/claudeUsage.ts  # oauth/usage fetch + normalizer (fixture-testable)
+│   ├── lib/opencodeLocal.ts# sqlite3 CLI → month tokens/cost (parameterized by date)
+│   ├── lib/opencodeZen.ts  # GET zen/go/v1/usage (+billing status) when a key exists
+│   └── lib/model.ts        # types: AccountReading → GaugeSpec {id,title,value,fraction,color,subtitle,tooltip,isStale,actions}
 ```
 
-Flujo de datos: `useCachedPromise(fetchAllReadings, …)` corre los 3-4 fetchers en `Promise.allSettled` → cada fuente degrada sola (claude sin token → item con "—" y acción de setup; zen 401 → fallback local; sqlite ausente → omitir item) → el modelo `GaugeSpec[]` alimenta la plantilla. `isLoading` pasa del hook; la primera `false` guarda la tarjeta.
+Data flow: `useCachedPromise(fetchAllReadings, …)` runs the 3-4 fetchers via `Promise.allSettled` → each source degrades on its own (claude without token → "—" item with a setup action; zen 401 → local fallback; sqlite missing → omit item) → the `GaugeSpec[]` model feeds the template. `isLoading` comes from the hook; the first `false` saves the card.
 
-## Enfoques descartados
+## Rejected approaches
 
-- **Tres widgets (uno/cuenta)**: tres tarjetas, tres times de refresh — el usuario quiere UNA respuesta. Descartado.
-- **List en filas**: más denso pero sin señal visual de severidad. El usuario eligió gauges.
-- **Tokens en preferences del widget**: los OAuth Claude rotan (expiry); el Keychain es la fuente viva. Descartado (salvo la key Zen, que es estática y no existe otra fuente).
-- **Scrapear claude.ai con cookies**: más frágil que el endpoint oauth ya validado. Descartado.
+- **Three widgets (one/account)**: three cards, three refresh times — the user wants ONE answer. Rejected.
+- **List rows**: denser but no visual severity signal. The user chose gauges.
+- **Tokens pasted into preferences**: Claude OAuth rotates (expiry); the Keychain is the live source. Rejected (except the Zen key, which is static and has no other source).
+- **Scraping claude.ai with cookies**: more fragile than the already-validated oauth endpoint. Rejected.
 
 ## Verification
 
-- **TDD** en `lib/*` (Vitest o node:test): fixture JSON de oauth/usage (con/without extra_usage, 429 body), fixture keychain JSON, fixture sqlite (DB temporal con filas conocidas), normalizadores → GaugeSpec (severidad, fmt "12.4M", reset hora local).
-- Widget: `npm run lint` → `npm run build` → `npm run dev` + ver en Raycast: quarter (1 gauge, debe ser el semanal de yan), full, sin key Zen (fallback), con red cortada (isStale), acciones (Enter abre usage page).
-- La skill `raycast-widgets` + MCP `raycast-docs` gobiernan cualquier duda de API.
+- **TDD** on `lib/*` (Vitest): oauth/usage JSON fixtures (with/without extra_usage, 429 body), keychain JSON fixtures, fixture sqlite (temp DB with known rows), normalizers → GaugeSpec (severity, "12.4M" format, reset in local time).
+- Widget: `npm run lint` → `npm run build` → `npm run dev` + verify in Raycast: quarter width (1 gauge, must be yan weekly), full, no Zen key (fallback), network cut (isStale), actions (Enter opens the usage page).
+- The `raycast-widgets` skill + MCP `raycast-docs` govern any API doubt.
 
 ## Left to the builder
 
-Colores exactos por severidad, formato del HUD de detalle, qué cuenta es la "primary action" del Enter de la tarjeta, nombre final del widget en la Store si algún día se publica.
+Exact severity colors, the details HUD layout, which account is the card's primary Enter action, final Store name if ever published.
 
-## Rulings del builder-check (2026-12-10)
+## Builder-check rulings (2026-12-10)
 
-1. **Token OAuth expirado (401) → NUNCA refrescar desde el widget.** Refrescar con el `refreshToken` arriesga invalidar la sesión del CLI propio (rotación de refresh tokens) y rompe el principio "solo lectura". Política: 401/403 → gauges con `isStale` + tooltip/subtitle "Abre claude-yan/claude-fps un momento — renueva al iniciar". El `interval` sigue sirviendo porque el CLI renueva en su propio arranque.
-2. **HUD de tokens por cuenta → incluye Claude.** Módulo extra `lib/claudeLocal.ts`: parsea `~/.claude-<name>/projects/**/*.jsonl` (cada cuenta tiene su directorio; los registros traen `usage.{input_tokens,cache_*}` por mensaje — la misma fuente que usa ccusage). TDD con fixture jsonl. OpenCode sigue con sqlite. El HUD muestra: yan / fps / opencode → tokens entrada (cache incluido), salida, costo-DB cuando exista.
-3. **ACL del Keychain → onboarding en primer run visible.** Al añadir el widget (Raycast abierto), `security -w` dispara el permiso GUI de macOS una vez por ítem ("Always Allow"); los intervalos posteriores leen en silencio. Si un item fue creado por otra app y nunca se aprobó, el run falla → empty-state con acción "Reintentar acceso a Keychain" (que abre la app correctamente ante el usuario). Documentado en el subtítulo del estado de setup; sin prompts interactivos en runs de fondo.
-4. **OpenCode Zen (USD/ventanas): módulo `lib/opencodeZen.ts` condicionado a la preference `opencodeConsoleKey`.** Si el usuario no crea key válida, v1 muestra el ítem opencode solo con tokens locales y subtitle "añade API key (Preferences)". Los fixtures de shape se capturan en vivo durante el smoke test si la key existe al construir.
+1. **Expired OAuth token (401) → the widget NEVER refreshes it.** Refreshing with the `refreshToken` risks invalidating the CLI's own session (refresh-token rotation) and breaks the "read-only" principle. Policy: 401/403 → gauges with `isStale` + hint "Open claude once to renew". The interval still works because the CLI renews on its own startup.
+2. **Details HUD includes Claude tokens.** Extra module `lib/claudeLocal.ts`: parses `~/.claude-<name>/projects/**/*.jsonl` (each account has its own directory; records carry `usage.{input_tokens,cache_*}` per message — the same source ccusage uses). TDD with a jsonl fixture. OpenCode stays on sqlite. HUD shows: yan / fps / opencode → input tokens (cache included), output, DB cost when present.
+3. **Keychain ACL → onboarding on the first visible run.** When the widget is added (Raycast open), `security -w` triggers the macOS GUI permission once per item ("Always Allow"); later interval reads are silent. If an item was never approved, the run fails → empty state with a "Retry Keychain access" action (which surfaces the prompt in front of the user). Documented in the setup-state subtitle; no interactive prompts during background runs.
+4. **OpenCode Zen (USD/windows): `lib/opencodeZen.ts` gated on the `opencodeConsoleKey` preference.** Without a valid key, v1 shows the opencode item with local tokens only and the subtitle "add API key (Preferences)". Shape fixtures are captured live during the smoke test if the key exists at build time.

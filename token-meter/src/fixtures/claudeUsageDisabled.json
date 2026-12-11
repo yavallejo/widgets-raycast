@@ -1,0 +1,23 @@
+{
+  "five_hour": { "utilization": 0, "resets_at": null },
+  "seven_day": {
+    "utilization": 39,
+    "resets_at": "2026-12-12T01:00:00.218583+00:00"
+  },
+  "extra_usage": {
+    "is_enabled": false,
+    "monthly_limit": 2000,
+    "used_credits": 0,
+    "utilization": 0,
+    "currency": "USD"
+  },
+  "spend": {
+    "used": { "amount_minor": 0, "currency": "USD", "exponent": 2 },
+    "limit": { "amount_minor": 2000, "currency": "USD", "exponent": 2 },
+    "percent": 0,
+    "severity": "normal",
+    "enabled": false
+  },
+  "limits": [],
+  "usage_scopes": ["claude_ai"]
+}
