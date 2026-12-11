@@ -2,7 +2,7 @@
   "$schema": "https://www.raycast.com/schemas/extension.json",
   "name": "token-meter",
   "title": "Token Meter",
-  "description": "Cuánto te queda en cada cuenta de IA: Claude (personal y trabajo) y OpenCode, de un vistazo en Root Search.",
+  "description": "See remaining usage across your AI accounts — Claude personal, Claude work, and OpenCode — at a glance in Root Search.",
   "icon": "meter.png",
   "author": "yanvallejo",
   "platforms": ["macOS"],
@@ -13,14 +13,14 @@
     {
       "name": "token-meter",
       "title": "Token Meter",
-      "description": "Uso restante del plan por cuenta de IA (Claude yan/fps, OpenCode) con ventanas 5h/semanal y créditos.",
+      "description": "Plan usage across your AI accounts (Claude yan/fps, OpenCode) with 5-hour and weekly windows plus credits.",
       "icon": "meter.png",
       "interval": "10m",
       "preferences": [
         {
           "name": "claudeYanDir",
-          "title": "Directorio Claude personal",
-          "description": "CLAUDE_CONFIG_DIR de tu cuenta personal (alias claude-yan). Se usa para localizar credenciales y logs.",
+          "title": "Claude personal config dir",
+          "description": "CLAUDE_CONFIG_DIR of your personal account (claude-yan alias). Used to locate Keychain credentials and usage logs.",
           "type": "textfield",
           "required": false,
           "placeholder": "~/.claude-yan",
@@ -28,8 +28,8 @@
         },
         {
           "name": "claudeFpsDir",
-          "title": "Directorio Claude trabajo",
-          "description": "CLAUDE_CONFIG_DIR de tu cuenta empresarial (alias claude-fps).",
+          "title": "Claude work config dir",
+          "description": "CLAUDE_CONFIG_DIR of your work account (claude-fps alias).",
           "type": "textfield",
           "required": false,
           "placeholder": "~/.claude-fps",
@@ -37,35 +37,35 @@
         },
         {
           "name": "opencodeConsoleKey",
-          "title": "API key OpenCode Console",
-          "description": "Opcional. Key con permiso Usage:Read de opencode.ai/console/account#api-keys — habilita balance USD y presupuesto mensual.",
+          "title": "OpenCode Console API key",
+          "description": "Optional. A Usage:Read key from opencode.ai/console/account#api-keys — enables USD balance and monthly budget gauges.",
           "type": "password",
           "required": false,
           "placeholder": "oc_sk_..."
         },
         {
           "name": "showYan",
-          "label": "Mostrar cuenta Claude personal (yan)",
-          "title": "Cuentas visibles",
-          "description": "Activa o desactiva cuentas de la tarjeta.",
+          "label": "Show Claude personal account (yan)",
+          "title": "Visible accounts",
+          "description": "Toggle which accounts appear on the card.",
           "type": "checkbox",
           "required": false,
           "default": true
         },
         {
           "name": "showFps",
-          "label": "Mostrar cuenta Claude trabajo (fps)",
+          "label": "Show Claude work account (fps)",
           "title": "",
-          "description": "Activa o desactiva cuentas de la tarjeta.",
+          "description": "Toggle which accounts appear on the card.",
           "type": "checkbox",
           "required": false,
           "default": true
         },
         {
           "name": "showOpenCode",
-          "label": "Mostrar cuenta OpenCode",
+          "label": "Show OpenCode account",
           "title": "",
-          "description": "Activa o desactiva cuentas de la tarjeta.",
+          "description": "Toggle which accounts appear on the card.",
           "type": "checkbox",
           "required": false,
           "default": true

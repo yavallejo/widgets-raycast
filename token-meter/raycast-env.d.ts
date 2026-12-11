@@ -15,17 +15,17 @@ declare type Preferences = ExtensionPreferences
 declare namespace Preferences {
   namespace Widgets {
     export type TokenMeter = ExtensionPreferences & {
-  /** Directorio Claude personal - CLAUDE_CONFIG_DIR de tu cuenta personal (alias claude-yan). Se usa para localizar credenciales y logs. */
+  /** Claude personal config dir - CLAUDE_CONFIG_DIR of your personal account (claude-yan alias). Used to locate Keychain credentials and usage logs. */
   "claudeYanDir": string,
-  /** Directorio Claude trabajo - CLAUDE_CONFIG_DIR de tu cuenta empresarial (alias claude-fps). */
+  /** Claude work config dir - CLAUDE_CONFIG_DIR of your work account (claude-fps alias). */
   "claudeFpsDir": string,
-  /** API key OpenCode Console - Opcional. Key con permiso Usage:Read de opencode.ai/console/account#api-keys — habilita balance USD y presupuesto mensual. */
+  /** OpenCode Console API key - Optional. A Usage:Read key from opencode.ai/console/account#api-keys — enables USD balance and monthly budget gauges. */
   "opencodeConsoleKey"?: string,
-  /** Cuentas visibles - Activa o desactiva cuentas de la tarjeta. */
+  /** Visible accounts - Toggle which accounts appear on the card. */
   "showYan": boolean,
-  /**  - Activa o desactiva cuentas de la tarjeta. */
+  /**  - Toggle which accounts appear on the card. */
   "showFps": boolean,
-  /**  - Activa o desactiva cuentas de la tarjeta. */
+  /**  - Toggle which accounts appear on the card. */
   "showOpenCode": boolean
 }
   }

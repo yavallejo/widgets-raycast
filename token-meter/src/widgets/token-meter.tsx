@@ -5,7 +5,7 @@ export default function WidgetTokenMeter() {
     <Widget.Status
       isLoading={false}
       title="Token Meter"
-      subtitle="Scaffold — lectura de cuentas pendiente"
+      subtitle="Scaffold — account readers not wired yet"
     />
   );
 }
