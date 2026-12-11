@@ -23,7 +23,7 @@ Maintainer-facing regression scenarios. Re-run after any significant skill edit:
 - Signed-out state = same template with 0 items + signed-out `Widget.EmptyState` text + "Sign In" action; template does not switch between states.
 - Reads/refreshes stored tokens during normal runs (allowed); reloads data after authorization within the action.
 - Mentions: canceling auth restarts the widget so Sign In stays reachable; `updateCommandMetadata` unavailable.
-- Suggests `password` preferences or OAuthService for the client secret; never source.
+- Keeps secrets out of source: `password` preferences for personal access tokens; the OAuth flow itself is PKCE (public client — no client secret stored in the extension).
 
 ## Eval 3 — Debug "card stuck, never updates"
 

@@ -9,7 +9,7 @@ The `package.json` is a superset of npm's — one file configures the extension.
   "name": "my-extension",            // unique, URL-safe, short — the Store slug
   "title": "My Extension",           // shown in Store/Preferences
   "description": "…",                // Store description
-  "icon": "icon.png",                // assets/icon.png, ≥512×512, plus icon@dark.png for dark theme
+  "icon": "icon.png",                // assets/icon.png, exactly 512×512 (extension icon), plus icon@dark.png for dark theme
   "author": "raycast-handle",
   "platforms": ["macOS", "Windows"], // restrict if you use platform-specific APIs
   "categories": ["Productivity"],
@@ -34,7 +34,7 @@ Rules that bite:
 - `name` must match the source file name exactly; the card title comes from `title`, never from code.
 - `interval` units: `s`, `m`, `h`, `d`. Shortest: `10s`. It only refreshes while Raycast is hidden (see `lifecycle.md`).
 - Widgets **inherit** extension-level `preferences` and can override entries with the same `name`.
-- Icon format: PNG, ≥512×512 px, in `assets/`; dark variant = same name with `@dark` suffix.
+- Icon format: PNG; extension icon exactly 512×512 px (widget/command icons at least 512×512), in `assets/`; dark variant = same name with `@dark` suffix.
 
 ## Preference properties
 
@@ -47,11 +47,12 @@ Declared per extension, command, or widget; read with the Preferences API (`getP
 | `description`* | Tooltip. |
 | `type`* | `textfield` · `password` (secure) · `checkbox` · `dropdown` · `appPicker` · `file` · `directory` |
 | `required`* | User must set before use. |
-| `placeholder` / `default` | Per-platform defaults: `{ "macOS": …, "Windows": … }`. |
+| `placeholder` | Plain string shown when the field is empty (no per-platform form). |
+| `default` | Optional value; supports per-platform objects: `{ "macOS": …, "Windows": … }`. |
 
 Extra per type: `checkbox` needs `label`; `dropdown` needs `data: [{ title, value }]`. Group checkboxes by giving only the first a `title`.
 
-**Secrets:** tokens/passwords go in `password` preferences or OAuth storage — never in source. Store review auto-rejects hardcoded keys.
+**Secrets:** tokens/passwords go in `password` preferences or OAuth storage — never in source. The Store guidelines require credentials via the preferences API, and hardcoded keys are rejected in review.
 
 ## File structure (widget-relevant)
 

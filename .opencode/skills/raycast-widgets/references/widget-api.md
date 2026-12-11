@@ -18,7 +18,7 @@ Templates take **no title or icon props** — the card shows the manifest `title
 Items can have their own `actions`. Rules:
 
 - Give the item an `id` that is **stable and unique on the card** (never the array index). Item with actions but no `id`, or duplicate ids → **render fails**.
-- Single actionable item visible → Enter and ⌘K lead with that item's actions; otherwise Enter runs the card's first action.
+- When a page shows a single item that has actions → Enter and ⌘K lead with that item's actions; otherwise Enter runs the card's first action.
 - Clicking an actionable item runs its first action at any width.
 - While the card is selected, ⌘1–⌘9 run the first action of visible actionable items **by position** (items without actions keep their slot but get no number).
 
@@ -133,7 +133,7 @@ Enums: `Widget.Gauges.Variant` = `Ring | Dial`; `Widget.List.Layout` = `Tiles | 
 
 ## Sizes
 
-Users choose size (⌘+/⌘− or drag); widgets can't choose or limit it. Units of a 12-unit row: 3 quarter · 4 third · 6 half · 8 two-thirds · 9 three-quarters · 12 full.
+Users choose size (⌘+/⌘−, or by dragging the gap between cards — widgets/getting-started.md); widgets can't choose or limit it. Units of a 12-unit row: 3 quarter · 4 third · 6 half · 8 two-thirds · 9 three-quarters · 12 full.
 
 Items per page, quarter → full width:
 

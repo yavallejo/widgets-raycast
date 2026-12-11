@@ -117,7 +117,7 @@ Rules: never start `authorize()` outside an action (throws during automatic runs
 ## (c) Open the full list from a widget
 
 ```tsx
-import { Action, ActionPanel, LaunchType, Widget, launchCommand } from "@raycast/api";
+import { Action, ActionPanel, Icon, LaunchType, Widget, launchCommand } from "@raycast/api";
 
 <Widget.List isLoading={false} actions={
   <ActionPanel>
@@ -132,6 +132,9 @@ import { Action, ActionPanel, LaunchType, Widget, launchCommand } from "@raycast
 ## (d) Media — the playback sample
 
 ```tsx
+import { Icon, Widget } from "@raycast/api";
+import { useEffect, useState } from "react";
+
 export default function NowPlaying() {
   const [state, setState] = useState<PlayerState>();
   useEffect(() => player.subscribe(setState), []); // your bridge: AppleScript, MCP, SDK…

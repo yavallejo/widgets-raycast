@@ -41,7 +41,7 @@ Gate every widget before saying "done":
 | Chart line joins a gap you wanted | Used `NaN`/omission instead of `null` value |
 | Gauges look clamped/full | Passed `62` instead of `0.62` to `fraction` |
 | Last items invisible on narrow card | Expected at quarter width — reorder so the important items come first |
-| Card fine but gone after restart of dev | Code changed during dev discards the saved card; add it again in Manage Widgets |
+| Card fine but blank after a dev code change | Expected: changing widget code during development discards its saved card; it repopulates on the next run (you do not need to re-add it) |
 
 ## Sources
 
