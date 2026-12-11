@@ -5,7 +5,8 @@ import { formatTokens, gaugeTitle, type GaugeSpec } from "./model";
 import type { OpenCodeMonth } from "./opencodeLocal";
 import { zenGauge } from "./opencodeZen";
 
-export type ClaudeFailReason = "auth" | "keychain" | "network" | "shape";
+export type ClaudeFailReason =
+  "auth" | "keychain" | "network" | "shape" | "rate-limited";
 
 export type ClaudeRead =
   { ok: true; gauges: GaugeSpec[] } | { ok: false; reason: ClaudeFailReason };
@@ -51,12 +52,14 @@ const LONG_HINTS: Record<ClaudeFailReason, string> = {
   keychain: "Keychain blocked — approve access, or open claude once",
   network: "unreachable — retried on refresh",
   shape: "no windows in response — endpoint changed?",
+  "rate-limited": "rate limited by Claude — retrying on next refresh",
 };
 const SHORT_HINTS: Record<ClaudeFailReason, string> = {
   auth: "token expired",
   keychain: "keychain blocked",
   network: "unreachable",
   shape: "no windows in response",
+  "rate-limited": "rate limited",
 };
 
 /**

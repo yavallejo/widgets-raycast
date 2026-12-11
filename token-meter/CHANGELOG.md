@@ -1,5 +1,11 @@
 # Token Meter Changelog
 
+## [1.0.3] - 2026-12-11
+
+### Fixed
+
+- HTTP 429 from the Claude usage endpoint now surfaces as an honest "rate limited" stale state (subtitle + retry tooltip) instead of generic "unreachable". `formatReset` hardened so a formatting failure can never take down a whole account reading.
+
 ## [1.0.2] - 2026-12-11
 
 ### Changed

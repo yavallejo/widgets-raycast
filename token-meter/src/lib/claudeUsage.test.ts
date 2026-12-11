@@ -5,7 +5,7 @@ import {
   fetchClaudeUsage,
   toGauges,
   UsageAuthError,
-  UsageUnavailable,
+  UsageRateLimited,
 } from "./claudeUsage";
 
 const NOW = new Date("2026-12-11T12:00:00Z");
@@ -70,10 +70,10 @@ describe("fetchClaudeUsage", () => {
       fetchClaudeUsage("t", { fetchFn: stubFetch(401) as never }),
     ).rejects.toThrow(/renew/);
   });
-  it("429 → UsageUnavailable", async () => {
+  it("429 → UsageRateLimited (distinct from generic unavailable)", async () => {
     await expect(
       fetchClaudeUsage("t", { fetchFn: stubFetch(429) as never }),
-    ).rejects.toThrow(UsageUnavailable);
+    ).rejects.toThrow(UsageRateLimited);
   });
   it("200 returns the parsed body", async () => {
     await expect(

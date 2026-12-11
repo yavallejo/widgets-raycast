@@ -31,7 +31,15 @@ export class UsageAuthError extends Error {
   }
 }
 
-/** 429/5xx/network: last-known values should be shown as stale instead. */
+/** 429: the undocumented endpoint is rate-limited (frequent per Anthropic docs) — retry next refresh. */
+export class UsageRateLimited extends Error {
+  constructor() {
+    super("Claude usage endpoint rate-limited — retrying on next refresh");
+    this.name = "UsageRateLimited";
+  }
+}
+
+/** 5xx/network: last-known values should be shown as stale instead. */
 export class UsageUnavailable extends Error {
   constructor(message: string) {
     super(`Claude usage endpoint unavailable: ${message}`);
@@ -62,6 +70,7 @@ export async function fetchClaudeUsage(
     throw new UsageUnavailable("network or timeout");
   }
   if (res.status === 401 || res.status === 403) throw new UsageAuthError();
+  if (res.status === 429) throw new UsageRateLimited();
   if (!res.ok) throw new UsageUnavailable(`HTTP ${res.status}`);
   return (await res.json()) as ClaudeUsage;
 }

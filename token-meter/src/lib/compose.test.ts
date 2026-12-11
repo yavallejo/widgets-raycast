@@ -222,6 +222,18 @@ describe("composeGauges", () => {
     expect(oc?.tooltip).toContain("OpenCode · Month"); // full title preserved in tooltip
     expect(oc?.tooltip).toContain("$1.20"); // cost detail moved to tooltip
   });
+
+  it("rate-limited placeholders say so on-card", () => {
+    const r: Readings = {
+      yan: { ok: false, reason: "rate-limited" },
+      fps: ok(disabledUsage, "fps"),
+      opencode: { zen: null, local: null, hasKey: false },
+    };
+    const g = composeGauges(r, PREFS, NOW, { claude: "https://claude.ai" });
+    const stale = g.find((x) => x.id === "yan-weekly");
+    expect(stale?.subtitle).toBe("Yan — rate limited");
+    expect(stale?.tooltip).toMatch(/retry/i);
+  });
 });
 
 describe("formatMonthDetails", () => {

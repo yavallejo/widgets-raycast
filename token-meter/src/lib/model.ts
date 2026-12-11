@@ -53,12 +53,22 @@ export function formatReset(
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return null;
   const farOut = date.getTime() - now.getTime() > 24 * 60 * 60 * 1000;
-  return new Intl.DateTimeFormat(undefined, {
-    ...(farOut ? { weekday: "short" as const } : {}),
-    hour: "numeric",
-    minute: "2-digit",
-    timeZone,
-  }).format(date);
+  const fmt = (withWeekday: boolean) =>
+    new Intl.DateTimeFormat(undefined, {
+      ...(withWeekday ? { weekday: "short" as const } : {}),
+      hour: "numeric",
+      minute: "2-digit",
+      timeZone,
+    }).format(date);
+  try {
+    return fmt(farOut);
+  } catch {
+    try {
+      return fmt(false);
+    } catch {
+      return null;
+    }
+  }
 }
 
 /** Display names — card text is title-cased; ids stay lowercase and stable. */

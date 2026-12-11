@@ -3,7 +3,7 @@
   "name": "token-meter",
   "title": "Token Meter",
   "description": "See remaining usage across your AI accounts — Claude personal, Claude work, and OpenCode — at a glance in Root Search.",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "icon": "meter.png",
   "author": "yan_vallejo",
   "platforms": [

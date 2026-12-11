@@ -18,6 +18,7 @@ import {
   fetchClaudeUsage,
   toGauges,
   UsageAuthError,
+  UsageRateLimited,
   UsageUnavailable,
 } from "../lib/claudeUsage";
 import {
@@ -75,6 +76,8 @@ async function readClaudeAccount(
     return { ok: true, gauges: toGauges(usage, accountId, now) };
   } catch (e) {
     if (e instanceof UsageAuthError) return { ok: false, reason: "auth" };
+    if (e instanceof UsageRateLimited)
+      return { ok: false, reason: "rate-limited" };
     if (e instanceof UsageUnavailable) return { ok: false, reason: "network" };
     return { ok: false, reason: "network" };
   }
