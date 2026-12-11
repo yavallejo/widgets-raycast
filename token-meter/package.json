@@ -1,0 +1,95 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "token-meter",
+  "title": "Token Meter",
+  "description": "Cuánto te queda en cada cuenta de IA: Claude (personal y trabajo) y OpenCode, de un vistazo en Root Search.",
+  "icon": "meter.png",
+  "author": "yanvallejo",
+  "platforms": ["macOS"],
+  "categories": ["Developer Tools"],
+  "license": "MIT",
+  "commands": [],
+  "widgets": [
+    {
+      "name": "token-meter",
+      "title": "Token Meter",
+      "description": "Uso restante del plan por cuenta de IA (Claude yan/fps, OpenCode) con ventanas 5h/semanal y créditos.",
+      "icon": "meter.png",
+      "interval": "10m",
+      "preferences": [
+        {
+          "name": "claudeYanDir",
+          "title": "Directorio Claude personal",
+          "description": "CLAUDE_CONFIG_DIR de tu cuenta personal (alias claude-yan). Se usa para localizar credenciales y logs.",
+          "type": "textfield",
+          "required": false,
+          "placeholder": "~/.claude-yan",
+          "default": "~/.claude-yan"
+        },
+        {
+          "name": "claudeFpsDir",
+          "title": "Directorio Claude trabajo",
+          "description": "CLAUDE_CONFIG_DIR de tu cuenta empresarial (alias claude-fps).",
+          "type": "textfield",
+          "required": false,
+          "placeholder": "~/.claude-fps",
+          "default": "~/.claude-fps"
+        },
+        {
+          "name": "opencodeConsoleKey",
+          "title": "API key OpenCode Console",
+          "description": "Opcional. Key con permiso Usage:Read de opencode.ai/console/account#api-keys — habilita balance USD y presupuesto mensual.",
+          "type": "password",
+          "required": false,
+          "placeholder": "oc_sk_..."
+        },
+        {
+          "name": "showYan",
+          "label": "Mostrar cuenta Claude personal (yan)",
+          "title": "Cuentas visibles",
+          "description": "Activa o desactiva cuentas de la tarjeta.",
+          "type": "checkbox",
+          "required": false,
+          "default": true
+        },
+        {
+          "name": "showFps",
+          "label": "Mostrar cuenta Claude trabajo (fps)",
+          "title": "",
+          "description": "Activa o desactiva cuentas de la tarjeta.",
+          "type": "checkbox",
+          "required": false,
+          "default": true
+        },
+        {
+          "name": "showOpenCode",
+          "label": "Mostrar cuenta OpenCode",
+          "title": "",
+          "description": "Activa o desactiva cuentas de la tarjeta.",
+          "type": "checkbox",
+          "required": false,
+          "default": true
+        }
+      ]
+    }
+  ],
+  "dependencies": {
+    "@raycast/api": "^2.0.0",
+    "@raycast/utils": "^2.0.0",
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@raycast/eslint-config": "^2.0.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "eslint": "^9.0.0",
+    "typescript": "^5.6.0",
+    "vitest": "^3.0.0"
+  },
+  "scripts": {
+    "dev": "ray develop",
+    "build": "ray build -e dist",
+    "lint": "ray lint",
+    "test": "vitest run --passWithNoTests"
+  }
+}
