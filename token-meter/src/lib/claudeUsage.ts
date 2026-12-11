@@ -115,8 +115,8 @@ export function toGauges(
     gauges.push({
       id: `${accountId}-credits`,
       title: gaugeTitle(accountId, "credits"),
-      value: `$${Math.round(leftC / 100)}`,
-      subtitle: `of $${Math.round(limit / 100)} monthly credits`,
+      value: `$${(leftC / 100).toFixed(2)}`,
+      subtitle: `of $${(limit / 100).toFixed(2)} monthly credits`,
       fraction: Math.min(1, Math.max(0, used / limit)),
       color: severityFor((used / limit) * 100),
       tooltip: `$${(used / 100).toFixed(2)} of extra usage credits used`,

@@ -41,6 +41,13 @@ writeFileSync(
       cache_creation_input_tokens: 500,
     }),
     "NOT JSON — junk line must be skipped",
+    asst("not-a-date", { input_tokens: 55555, output_tokens: 555 }), // invalid timestamp — excluded
+    asst("2027-01-15T10:00:00Z", { input_tokens: 66666, output_tokens: 666 }), // future month — excluded
+    JSON.stringify({
+      type: "assistant",
+      timestamp: "2026-12-07T10:00:00Z",
+      message: { usage: { input_tokens: "9001", output_tokens: null } }, // non-numeric usage — treated as 0
+    }),
     asst("2026-11-30T23:00:00Z", { input_tokens: 99999, output_tokens: 999 }), // previous month — excluded
     asst(
       "2026-12-06T10:00:00Z",

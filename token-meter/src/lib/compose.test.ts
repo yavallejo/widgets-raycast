@@ -171,7 +171,8 @@ describe("composeGauges", () => {
     );
     // ring+icon hides the title → identity must survive in the subtitle, details in tooltip
     const yan = g.find((x) => x.id === "yan-weekly");
-    expect(yan?.subtitle).toBe("Yan · Weekly");
+    expect(yan?.subtitle).toBe("Yan"); // short label: never truncates at quarter width
+    expect(yan?.tooltip).toContain("Yan · Weekly"); // full window identity survives in tooltip
     expect(yan?.tooltip).toContain("resets");
   });
 
@@ -185,7 +186,7 @@ describe("composeGauges", () => {
     const stale = g.find((x) => x.id === "yan-5h");
     expect(stale?.icon).toBe("https://claude.ai");
     // ring+icon hides title → identity must survive on-card with the failure hint
-    expect(stale?.subtitle).toBe("Yan · 5h — token expired");
+    expect(stale?.subtitle).toBe("Yan — token expired");
     expect(stale?.tooltip).toMatch(/renew/i);
   });
 
@@ -217,8 +218,8 @@ describe("composeGauges", () => {
     const g = composeGauges(r, PREFS, NOW, { opencode: "https://opencode.ai" });
     const oc = g.find((x) => x.id === "opencode-month");
     expect(oc?.value).toBe("4.5K"); // local data still shown
-    expect(oc?.subtitle).toContain("OpenCode · Month"); // identity survives
-    expect(oc?.subtitle).toMatch(/API key invalid/i); // and so does the reason
+    expect(oc?.subtitle).toMatch(/OpenCode — API key invalid/i); // short identity + reason on-card
+    expect(oc?.tooltip).toContain("OpenCode · Month"); // full title preserved in tooltip
     expect(oc?.tooltip).toContain("$1.20"); // cost detail moved to tooltip
   });
 });

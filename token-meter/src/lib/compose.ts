@@ -190,19 +190,35 @@ export function composeGauges(
   if (!live) return [];
   const iconFor = (id: string) =>
     id.startsWith("opencode") ? icons.opencode : icons.claude;
+  // short account label: full titles ("Yan · Weekly") truncate at quarter width;
+  // the full title always survives in the tooltip
+  const shortLabel = (id: string) =>
+    id.startsWith("yan") ? "Yan" : id.startsWith("fps") ? "FPS" : "OpenCode";
   return out.map((g) => {
     const icon = g.icon ?? iconFor(g.id);
     if (!icon) return g;
-    // ring+icon renders value+subtitle and HIDES the title → keep the account
-    // identity visible by moving it to the subtitle; details go to the tooltip.
-    if (g.isStale) return { ...g, icon };
+    const short = shortLabel(g.id);
+    const withTitle = [g.title, g.tooltip].filter(Boolean).join(" · ");
+    if (g.isStale) {
+      const sub = g.subtitle?.startsWith(g.title)
+        ? short + g.subtitle.slice(g.title.length)
+        : g.subtitle;
+      return { ...g, icon, subtitle: sub, tooltip: withTitle };
+    }
     // subtitle already carries "<title> — <hint>" (e.g. local gauge + expired zen key)
-    if (g.subtitle?.startsWith(g.title)) return { ...g, icon };
+    if (g.subtitle?.startsWith(g.title)) {
+      return {
+        ...g,
+        icon,
+        subtitle: short + g.subtitle.slice(g.title.length),
+        tooltip: withTitle,
+      };
+    }
     return {
       ...g,
       icon,
-      subtitle: g.title,
-      tooltip: [g.tooltip, g.subtitle].filter(Boolean).join(" · "),
+      subtitle: short,
+      tooltip: [g.title, g.tooltip, g.subtitle].filter(Boolean).join(" · "),
     };
   });
 }

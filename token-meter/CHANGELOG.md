@@ -1,5 +1,17 @@
 # Token Meter Changelog
 
+## [1.0.2] - 2026-12-11
+
+### Changed
+
+- Credits gauge shows exact cents (`$75.00`) instead of rounded dollars.
+- Reset times more than 24h away include the weekday (e.g. `Sat 1:00 AM`).
+- Card subtitles shortened to the account label (`Yan` / `FPS` / `OpenCode`) so they never truncate at quarter width; the full window title remains in the tooltip.
+
+### Fixed
+
+- Monthly Claude token counting now skips invalid/future timestamps and non-numeric usage fields instead of counting them.
+
 ## [1.0.1] - 2026-12-11
 
 ### Fixed

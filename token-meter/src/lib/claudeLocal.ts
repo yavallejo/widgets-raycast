@@ -65,6 +65,9 @@ export async function readClaudeMonth(
   const files: string[] = [];
   walk(projectsDir, 1, files);
   const start = monthStartUtc(now);
+  const nextStart = Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1);
+  const num = (v: unknown): number =>
+    typeof v === "number" && Number.isFinite(v) ? v : 0;
 
   for (const file of files) {
     let content: string;
@@ -87,14 +90,14 @@ export async function readClaudeMonth(
         continue;
       }
       if (entry.type !== "assistant" || entry.isSidechain) continue;
-      if (!entry.timestamp || new Date(entry.timestamp).getTime() < start)
-        continue;
+      const ts = entry.timestamp ? new Date(entry.timestamp).getTime() : NaN;
+      if (!Number.isFinite(ts) || ts < start || ts >= nextStart) continue;
       const u = entry.message?.usage;
       if (!u) continue;
-      result.inputTokens += u.input_tokens ?? 0;
-      result.outputTokens += u.output_tokens ?? 0;
-      result.cacheReadTokens += u.cache_read_input_tokens ?? 0;
-      result.cacheWriteTokens += u.cache_creation_input_tokens ?? 0;
+      result.inputTokens += num(u.input_tokens);
+      result.outputTokens += num(u.output_tokens);
+      result.cacheReadTokens += num(u.cache_read_input_tokens);
+      result.cacheWriteTokens += num(u.cache_creation_input_tokens);
     }
   }
   result.total =

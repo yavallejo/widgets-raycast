@@ -55,6 +55,26 @@ describe("formatReset", () => {
       ),
     ).toContain("1:00");
   });
+  it("adds the weekday when the reset is more than 24h away", () => {
+    const iso = "2026-12-12T01:00:00Z"; // Saturday, 25h after now
+    const weekday = new Intl.DateTimeFormat(undefined, {
+      weekday: "short",
+      timeZone: "UTC",
+    }).format(new Date(iso));
+    expect(formatReset(iso, new Date("2026-12-11T00:00:00Z"), "UTC")).toContain(
+      weekday,
+    );
+  });
+  it("omits the weekday for resets within 24h", () => {
+    const iso = "2026-12-11T03:00:00Z"; // Friday, 3h after now
+    const weekday = new Intl.DateTimeFormat(undefined, {
+      weekday: "short",
+      timeZone: "UTC",
+    }).format(new Date(iso));
+    expect(
+      formatReset(iso, new Date("2026-12-11T00:00:00Z"), "UTC"),
+    ).not.toContain(weekday);
+  });
   it("null when there is no reset date", () => {
     expect(
       formatReset(null, new Date("2026-12-11T00:00:00Z"), "UTC"),

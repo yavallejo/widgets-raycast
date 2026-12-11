@@ -43,7 +43,7 @@ export function pctLeft(utilPct: number): number {
   return Math.min(100, Math.max(0, Math.round(100 - utilPct)));
 }
 
-/** "2026-12-12T01:00:00Z" + tz → localized h:mm; null when there is no date. */
+/** "2026-12-12T01:00:00Z" + tz → localized h:mm (weekday prefixed when >24h away); null when no date. */
 export function formatReset(
   iso: string | null | undefined,
   now: Date,
@@ -52,8 +52,9 @@ export function formatReset(
   if (!iso) return null;
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return null;
-  void now;
+  const farOut = date.getTime() - now.getTime() > 24 * 60 * 60 * 1000;
   return new Intl.DateTimeFormat(undefined, {
+    ...(farOut ? { weekday: "short" as const } : {}),
     hour: "numeric",
     minute: "2-digit",
     timeZone,

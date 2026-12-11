@@ -48,8 +48,8 @@ describe("toGauges", () => {
     expect(gauges[2].id).toBe("fps-credits");
     expect(gauges[2].title).toBe("FPS · Credits");
     expect(gauges[2].fraction).toBeCloseTo(0.25); // 2500/10000
-    expect(gauges[2].value).toBe("$75"); // 7500 minor cents
-    expect(gauges[2].subtitle).toContain("$100");
+    expect(gauges[2].value).toBe("$75.00"); // 7500 minor cents, cents always shown
+    expect(gauges[2].subtitle).toContain("$100.00");
   });
 });
 
