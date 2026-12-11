@@ -15,6 +15,7 @@ export interface OpenCodeMonth {
   cacheWriteTokens: number;
   costUsd: number;
   sessions: number;
+  total: number;
 }
 
 export interface SqliteDeps {
@@ -37,13 +38,18 @@ function query(table: string, monthStart: number): string {
 
 function parseRow(out: string): OpenCodeMonth {
   const [sessions, input, output, cacheRead, cacheWrite, cost] = (out.trim().split("\n")[0] ?? "").split("|");
+  const inputTokens = Number(input) || 0;
+  const outputTokens = Number(output) || 0;
+  const cacheReadTokens = Number(cacheRead) || 0;
+  const cacheWriteTokens = Number(cacheWrite) || 0;
   return {
     sessions: Number(sessions) || 0,
-    inputTokens: Number(input) || 0,
-    outputTokens: Number(output) || 0,
-    cacheReadTokens: Number(cacheRead) || 0,
-    cacheWriteTokens: Number(cacheWrite) || 0,
+    inputTokens,
+    outputTokens,
+    cacheReadTokens,
+    cacheWriteTokens,
     costUsd: Number(cost) || 0,
+    total: inputTokens + outputTokens + cacheReadTokens + cacheWriteTokens,
   };
 }
 

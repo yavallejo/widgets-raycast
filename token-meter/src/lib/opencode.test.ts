@@ -45,6 +45,7 @@ describe("readOpenCodeMonth", () => {
     expect(r.cacheReadTokens).toBe(1500);
     expect(r.costUsd).toBeCloseTo(0.75);
     expect(r.sessions).toBe(2);
+    expect(r.total).toBe(3000 + 30 + 1500 + 0);
   });
   it("falls back to legacy session table when session_v2 is absent", async () => {
     const r = await readOpenCodeMonth(legacyPath, NOW);
