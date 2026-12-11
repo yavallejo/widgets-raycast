@@ -19,7 +19,9 @@ Workspace for building Raycast widget extensions (Root Search cards). The specia
 | --- | --- |
 | Develop with hot reload into Raycast | `npm run dev` (`ray develop`) |
 | Lint | `npm run lint` (`ray lint`) |
-| Full build + type-check | `npm run build` (`ray build -e dist`) |
+| Full build + type-check (validation only — emits nothing) | `npm run build` (`ray build -e dist`) |
+| Build importable folder (`dist/` with compiled entry) | `npm run build:dist` (`ray build -e dist -o dist`) |
+| Bundle `.rayext` archive | `npx ray bundle` |
 | Scaffold new extension | In-app **Create Extension** command, or `npm init raycast-extension -t <template-name>` (boilerplates at raycast.com/templates) |
 | Publish (only when explicitly asked) | `npx @raycast/api@latest publish` |
 

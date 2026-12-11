@@ -36,6 +36,7 @@ Gate every widget before saying "done":
 | Toast "This widget action has expired" | Card re-rendered and the item lost that action — expected; keep ids stable across renders |
 | Card shows "Set Up Extension" / "Complete setup to see live data." and never runs | A **required preference is empty** — Enter on the card (or its action panel) opens settings and fill it in |
 | Widget absent from Manage Widgets | `npm run dev` not running or build failed; a widget whose source file is missing fails with "Missing widget entry point" |
+| Imported extension card: "Missing executable. You might need to build the extension." | Imported the **source** folder. Import needs a compiled folder: `ray build -e dist -o dist` (or `ray bundle` for a `.rayext`), then pick that folder in Import Extension. Note `ray build -e dist` alone only validates — it emits nothing. The import picker only accepts folders, so `.rayext` files inside the source folder are correctly greyed out; don't import the source root or the archive |
 | "… cannot open feedback or setup UI automatically" | `showToast`/OAuth/etc. called during load instead of from an action |
 | Widget action did nothing / widget stopped | Banned action type (`Push`/`SubmitForm`/`PickDate`) or action exceeded ~30s |
 | Chart line joins a gap you wanted | Used `NaN`/omission instead of `null` value |
