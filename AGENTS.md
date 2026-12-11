@@ -36,6 +36,7 @@ No global `ray` CLI is installed; use `npm run` scripts or `npx`.
 
 ## Docs (source of truth)
 
+- **MCP `raycast-docs`** (configured in `opencode.json`, status: connected): use `searchDocumentation` and `getPage` for live queries. `askQuestion` currently errors server-side — fall back to the endpoints below.
 - Widgets: https://developers.raycast.com/widgets/getting-started.md · API: https://developers.raycast.com/api-reference/widget.md · Lifecycle: https://developers.raycast.com/widgets/lifecycle.md · Manifest: https://developers.raycast.com/information/manifest.md
 - Ask the docs directly: append `.md` to any page URL and add `?ask=<question>&goal=<goal>`.
 - Prior art: https://github.com/raycast/extensions

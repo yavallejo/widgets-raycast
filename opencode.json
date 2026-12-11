@@ -1,0 +1,10 @@
+{
+  "mcp": {
+    "servers": {
+      "raycast-docs": {
+        "type": "remote",
+        "url": "https://developers.raycast.com/~gitbook/mcp"
+      }
+    }
+  }
+}

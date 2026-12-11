@@ -9,7 +9,7 @@ Widgets put an extension's data in Raycast's Root Search as a card. The widget r
 
 ## Operating rules
 
-1. **Official docs win over this skill.** When unsure of a prop, rule, or new feature, fetch `https://developers.raycast.com/<page>.md` (e.g. `/api-reference/widget.md`) or query `https://developers.raycast.com/api-reference/widget.md?ask=<question>&goal=<user_goal>`. The API evolves; this skill is a snapshot.
+1. **Official docs win over this skill.** When unsure of a prop, rule, or new feature, query them live — prefer the `raycast-docs` MCP tools (`searchDocumentation`, `getPage`); fallback: fetch `https://developers.raycast.com/<page>.md` (e.g. `/api-reference/widget.md`) or the ask endpoint `?ask=<question>&goal=<user_goal>`. The API evolves; this skill is a snapshot.
 2. **Use `@raycast/utils` hooks for all data** (`useCachedPromise`, `useFetch`, `useLocalStorage`, …) — never hand-roll `useEffect` + `fetch` + `useState`. The hooks supply `isLoading`, caching, error handling, and revalidation, and pass `isLoading` through so the card is never saved half-loaded.
 3. **Feedback, setup, and sign-in only inside actions.** `showToast`, `showHUD`, `confirmAlert`, `openExtensionPreferences`, `launchCommand` with `LaunchType.UserInitiated`, and interactive OAuth throw if called during an automatic run. Do nothing on load the user would notice.
 4. **Verify before declaring done:** `npm run lint` → `npm run build` (full type-check `dev` skips) → `npm run dev`, then test the live card: sizes, empty state, error path. Run `references/checklist.md` before delivery.
