@@ -51,6 +51,13 @@ never be committed, logged, or shown in a toast.
 
 Normalize `site`: trim, strip scheme and trailing slashes, strip a
 trailing `.teamwork.com`, lowercase. Result is the `{site}` host prefix.
+Then **validate**: a usable site is a bare subdomain
+(`/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/`). Anything still containing a dot
+after normalization would build a nonsense API host — surface an
+"Invalid site" empty state instead of fetching. Trap observed live
+(2026-12-11): users paste the **Teamwork Desk** URL
+(`https://desk.{company}.com/app/home`); Desk is a different product.
+The projects site is `{company}.teamwork.com`.
 
 ## Failure mapping
 

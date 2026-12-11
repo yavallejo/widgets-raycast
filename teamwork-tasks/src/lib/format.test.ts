@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { dueAccessoryLabel, normalizeSite, peopleLabel } from "./format";
+import {
+  dueAccessoryLabel,
+  isValidSite,
+  normalizeSite,
+  peopleLabel,
+} from "./format";
 import type { BucketKind } from "./grouping";
 
 const NOW = new Date(2026, 11, 11, 15, 0, 0);
@@ -75,5 +80,26 @@ describe("dueAccessoryLabel", () => {
 
   it("late uses short month/day", () => {
     expect(label("2026-12-09", "late")).toBe("Dec 9");
+  });
+});
+
+describe("isValidSite (bare subdomain only)", () => {
+  it("accepts a bare subdomain", () => {
+    expect(isValidSite("frontporchsolutions")).toBe(true);
+    expect(isValidSite("foo")).toBe(true);
+    expect(isValidSite("my-company1")).toBe(true);
+  });
+
+  it("rejects the Desk host a user might paste", () => {
+    expect(
+      isValidSite(
+        normalizeSite("https://desk.frontporchsolutions.com/app/home"),
+      ),
+    ).toBe(false);
+  });
+
+  it("rejects empty and dotted hosts", () => {
+    expect(isValidSite("")).toBe(false);
+    expect(isValidSite("foo.teamwork.com")).toBe(false);
   });
 });

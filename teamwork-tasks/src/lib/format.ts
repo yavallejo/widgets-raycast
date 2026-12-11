@@ -10,6 +10,15 @@ export function normalizeSite(input: string): string {
     .replace(/\.teamwork\.com$/, "");
 }
 
+/**
+ * A usable site is a bare subdomain. Anything still containing a dot
+ * after normalization (e.g. the Desk host `desk.frontporchsolutions.com`)
+ * would produce a nonsense API host — reject it up front instead.
+ */
+export function isValidSite(site: string): boolean {
+  return /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/.test(site);
+}
+
 export interface PersonName {
   firstName: string;
   lastName: string;

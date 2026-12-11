@@ -9,7 +9,12 @@ import {
 } from "@raycast/api";
 import { useCachedPromise } from "@raycast/utils";
 
-import { dueAccessoryLabel, normalizeSite, peopleLabel } from "../lib/format";
+import {
+  dueAccessoryLabel,
+  isValidSite,
+  normalizeSite,
+  peopleLabel,
+} from "../lib/format";
 import { visibleCardItems, type BucketKind } from "../lib/grouping";
 import {
   fetchMyTasks,
@@ -47,7 +52,9 @@ export default function WidgetMyTasks() {
   const prefs = getPreferenceValues<Prefs>();
   const site = normalizeSite(prefs.site ?? "");
   const token = prefs.apiToken?.trim() ?? "";
-  const configured = Boolean(site && token);
+  const siteValid = isValidSite(site);
+  const siteInvalid = site.length > 0 && !siteValid;
+  const configured = siteValid && Boolean(token);
 
   const { data, isLoading, error, revalidate } = useCachedPromise(
     async (s?: string, t?: string): Promise<MyTasksData> => {
@@ -63,7 +70,12 @@ export default function WidgetMyTasks() {
   const items = data ? visibleCardItems(data.tasks, now, Boolean(error)) : [];
   const authRejected = error instanceof TeamworkAuthError;
 
-  const emptyState = !configured ? (
+  const emptyState = siteInvalid ? (
+    <Widget.EmptyState
+      title="Invalid site"
+      subtitle="Use yourcompany or https://yourcompany.teamwork.com (projects site, not Desk)"
+    />
+  ) : !configured ? (
     <Widget.EmptyState
       title="Configure Teamwork"
       subtitle="Add your site and API token in Preferences"
@@ -76,7 +88,7 @@ export default function WidgetMyTasks() {
   ) : error ? (
     <Widget.EmptyState
       title="Couldn't load tasks"
-      subtitle="Refresh to retry"
+      subtitle={error instanceof Error ? error.message : "Refresh to retry"}
     />
   ) : (
     <Widget.EmptyState
