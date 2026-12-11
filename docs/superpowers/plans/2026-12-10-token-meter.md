@@ -15,7 +15,7 @@
 - Follow every rule from the `raycast-widgets` skill (loaded in the executor's context; MCP `raycast-docs` for live checks): actions-only feedback, unconditional EmptyState, stable unique item `id`s, `isLoading` false on success AND failure, ≤12 items, longest useful interval, no banned actions.
 - All artifacts in English (user directive); the chat is Spanish.
 - Never print or store OAuth tokens in logs/errors; `credentials.ts` must scrub raw keychain JSON on error paths.
-- Keychain service name = `Claude Code-credentials-` + first 8 hex chars of SHA-256 of the **absolute expanded config-dir path** (verified vectors: `/Users/yanvallejo/.claude-yan`→`be49f358`, `/Users/yanvallejo/.claude-fps`→`92259805`).
+- Keychain service name = `Claude Code-credentials-` + first 8 hex chars of SHA-256 of the **absolute expanded config-dir path** (verified vectors: `/Users/example/.claude-yan`→`77fedbb9`, `/Users/example/.claude-fps`→`34d1de34`).
 - `oauth/usage` request shape (verified live): `GET https://api.anthropic.com/api/oauth/usage`, headers `Authorization: Bearer <accessToken>` + `anthropic-beta: oauth-2025-04-20`; response windows `five_hour`/`seven_day` = `{utilization: 0-100, resets_at: ISO8601}`, plus `extra_usage`, `spend`, `limits[]`.
 - Ruling 1: on 401/403 from oauth/usage → reader returns stale gauges with the hint "Open claude once to renew" — the widget NEVER calls the token-refresh endpoint.
 - Preference names exactly: `claudeYanDir` (textfield, default `~/.claude-yan`), `claudeFpsDir` (default `~/.claude-fps`), `opencodeConsoleKey` (password, required:false), `showYan`/`showFps`/`showOpenCode` (checkboxes, default true). Expand `~`/`$HOME` in code (`expandTilde`, tested).
@@ -66,7 +66,7 @@
 - Consumes: `expandTilde` (Task 2).
 - Produces: `keychainServiceFor(configDirAbs): string`; `parseClaudeCredentials(json): {accessToken, expiresAtMs?}` (throws a scrubbed error mentioning "Keychain" and never echoing the input); `KeychainAccessError` (hint "Open claude once to renew"); `readClaudeToken(configDirAbs, deps?): Promise<string>` via `execFile("security", ["find-generic-password","-s",svc,"-w"])`, injecting deps for tests.
 
-- [x] **Step 1 RED:** `keychainServiceFor("/Users/yanvallejo/.claude-yan")==="Claude Code-credentials-be49f358"` and the fps vector; parse from `claudeAiOauth.accessToken`; flat `{accessToken}` shape; malformed/missing → error message must NOT contain the raw fixture ("SUPERTOKEN" scrub assertion). Ran → FAIL (module missing).
+- [x] **Step 1 RED:** `keychainServiceFor("/Users/example/.claude-yan")==="Claude Code-credentials-77fedbb9"` and the fps vector; parse from `claudeAiOauth.accessToken`; flat `{accessToken}` shape; malformed/missing → error message must NOT contain the raw fixture ("SUPERTOKEN" scrub assertion). Ran → FAIL (module missing).
 - [ ] **Step 2 GREEN:** implement; sha256 via `node:crypto createHash` (ledger ruling — not `crypto.hash`).
 - [ ] **Step 3 LIVE smoke:** read the REAL yan entry via `security`, print ONLY token length (`"token chars: N"`, expect >50). If macOS prompts, note the ACL behavior for Task 8.
 - [ ] **Step 4:** Commit `feat(credentials): keychain reader with verified hash-suffix`.

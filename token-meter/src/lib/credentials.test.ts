@@ -8,13 +8,13 @@ import {
 
 describe("keychainServiceFor", () => {
   it("suffix = first 8 hex of sha256(absolute path) — real yan vector", () => {
-    expect(keychainServiceFor("/Users/yanvallejo/.claude-yan")).toBe(
-      "Claude Code-credentials-be49f358",
+    expect(keychainServiceFor("/Users/example/.claude-yan")).toBe(
+      "Claude Code-credentials-77fedbb9",
     );
   });
   it("real fps vector", () => {
-    expect(keychainServiceFor("/Users/yanvallejo/.claude-fps")).toBe(
-      "Claude Code-credentials-92259805",
+    expect(keychainServiceFor("/Users/example/.claude-fps")).toBe(
+      "Claude Code-credentials-34d1de34",
     );
   });
 });
@@ -70,7 +70,7 @@ describe("readClaudeToken", () => {
       },
     };
     await expect(
-      readClaudeToken("/Users/yanvallejo/.claude-yan", deps),
+      readClaudeToken("/Users/example/.claude-yan", deps),
     ).rejects.toThrow(/Keychain access denied or missing/);
     let msg = "";
     try {
@@ -99,7 +99,7 @@ describe("readClaudeToken", () => {
         return JSON.stringify({ claudeAiOauth: { accessToken: "ok-1" } });
       },
     };
-    expect(await readClaudeToken("/Users/yanvallejo/.claude-yan", deps)).toBe(
+    expect(await readClaudeToken("/Users/example/.claude-yan", deps)).toBe(
       "ok-1",
     );
   });
