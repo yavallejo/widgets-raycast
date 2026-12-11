@@ -1,4 +1,10 @@
-import { formatReset, pctLeft, severityFor, type GaugeSpec } from "./model";
+import {
+  formatReset,
+  gaugeTitle,
+  pctLeft,
+  severityFor,
+  type GaugeSpec,
+} from "./model";
 
 interface WindowLike {
   utilization?: number | null;
@@ -22,7 +28,7 @@ const WINDOW_KEYS = [
 
 const UNKNOWN: GaugeSpec = {
   id: "opencode-plan",
-  title: "opencode · plan",
+  title: gaugeTitle("opencode", "plan"),
   value: "—",
   isStale: true,
   subtitle: "API key invalid — update Preferences",
@@ -60,7 +66,7 @@ export async function zenGauge(
     const reset = formatReset(w?.resets_at ?? null, now);
     return {
       id: "opencode-plan",
-      title: "opencode · plan",
+      title: gaugeTitle("opencode", "plan"),
       value: `${pctLeft(util)}%`,
       fraction: Math.min(1, Math.max(0, util / 100)),
       color: severityFor(util),

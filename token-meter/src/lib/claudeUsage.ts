@@ -1,4 +1,10 @@
-import { formatReset, pctLeft, severityFor, type GaugeSpec } from "./model";
+import {
+  formatReset,
+  gaugeTitle,
+  pctLeft,
+  severityFor,
+  type GaugeSpec,
+} from "./model";
 
 /** Lenient shape of the undocumented oauth/usage response (verified live 2026-12-10). */
 interface UsageWindow {
@@ -71,7 +77,7 @@ function windowGauge(
   const reset = formatReset(w.resets_at ?? null, now);
   return {
     id: `${accountId}-${key}`,
-    title: `${accountId} · ${key}`,
+    title: gaugeTitle(accountId, key),
     value: `${pctLeft(util)}%`,
     fraction: Math.min(1, Math.max(0, util / 100)),
     color: severityFor(util),
@@ -108,7 +114,7 @@ export function toGauges(
     const leftC = Math.max(0, limit - used);
     gauges.push({
       id: `${accountId}-credits`,
-      title: `${accountId} · credits`,
+      title: gaugeTitle(accountId, "credits"),
       value: `$${Math.round(leftC / 100)}`,
       subtitle: `of $${Math.round(limit / 100)} monthly credits`,
       fraction: Math.min(1, Math.max(0, used / limit)),

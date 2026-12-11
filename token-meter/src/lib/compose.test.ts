@@ -171,7 +171,7 @@ describe("composeGauges", () => {
     );
     // ring+icon hides the title → identity must survive in the subtitle, details in tooltip
     const yan = g.find((x) => x.id === "yan-weekly");
-    expect(yan?.subtitle).toBe("yan · weekly");
+    expect(yan?.subtitle).toBe("Yan · Weekly");
     expect(yan?.tooltip).toContain("resets");
   });
 

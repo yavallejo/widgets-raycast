@@ -27,7 +27,7 @@ describe("toGauges", () => {
     const gauges = toGauges(disabled, "yan", NOW);
     expect(gauges).toHaveLength(2);
     expect(gauges[0].id).toBe("yan-weekly");
-    expect(gauges[0].title).toBe("yan · weekly");
+    expect(gauges[0].title).toBe("Yan · Weekly");
     expect(gauges[0].value).toBe("61%");
     expect(gauges[0].fraction).toBeCloseTo(0.39);
     expect(gauges[0].color).toBe("green");
@@ -46,7 +46,7 @@ describe("toGauges", () => {
     expect(gauges).toHaveLength(3);
     expect(gauges[0].value).toBe("83%"); // 17% weekly used
     expect(gauges[2].id).toBe("fps-credits");
-    expect(gauges[2].title).toBe("fps · credits");
+    expect(gauges[2].title).toBe("FPS · Credits");
     expect(gauges[2].fraction).toBeCloseTo(0.25); // 2500/10000
     expect(gauges[2].value).toBe("$75"); // 7500 minor cents
     expect(gauges[2].subtitle).toContain("$100");

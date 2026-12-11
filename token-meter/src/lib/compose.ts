@@ -1,7 +1,7 @@
 import type { ClaudeMonth } from "./claudeLocal";
 import type { ClaudeUsage } from "./claudeUsage";
 import { toGauges } from "./claudeUsage";
-import { formatTokens, type GaugeSpec } from "./model";
+import { formatTokens, gaugeTitle, type GaugeSpec } from "./model";
 import type { OpenCodeMonth } from "./opencodeLocal";
 import { zenGauge } from "./opencodeZen";
 
@@ -55,7 +55,7 @@ function placeholders(acct: string, reason: ClaudeFailReason): GaugeSpec[] {
         : "unreachable — retried on refresh";
   return (["weekly", "5h"] as const).map((key) => ({
     id: `${acct}-${key}`,
-    title: `${acct} · ${key}`,
+    title: gaugeTitle(acct, key),
     value: "—",
     isStale: true,
     subtitle: hint,
@@ -65,7 +65,7 @@ function placeholders(acct: string, reason: ClaudeFailReason): GaugeSpec[] {
 function monthGauge(local: OpenCodeMonth): GaugeSpec {
   return {
     id: "opencode-month",
-    title: "opencode · month",
+    title: gaugeTitle("opencode", "month"),
     value: formatTokens(local.total),
     subtitle: `cost $${local.costUsd.toFixed(2)} · ${local.sessions} sessions`,
     color: "blue",
@@ -120,7 +120,7 @@ export function composeGauges(
         withActions(
           {
             id: "opencode-month",
-            title: "opencode · month",
+            title: gaugeTitle("opencode", "month"),
             value: "—",
             isStale: true,
             subtitle: "usage unreachable — check API key (Preferences)",
@@ -133,7 +133,7 @@ export function composeGauges(
         withActions(
           {
             id: "opencode-month",
-            title: "opencode · month",
+            title: gaugeTitle("opencode", "month"),
             value: "—",
             isStale: true,
             subtitle: "add Console API key (Preferences) for plan %",

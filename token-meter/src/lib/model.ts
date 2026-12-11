@@ -60,6 +60,24 @@ export function formatReset(
   }).format(date);
 }
 
+/** Display names — card text is title-cased; ids stay lowercase and stable. */
+const ACCOUNT_NAMES: Record<string, string> = {
+  yan: "Yan",
+  fps: "FPS",
+  opencode: "OpenCode",
+};
+const WINDOW_NAMES: Record<string, string> = {
+  weekly: "Weekly",
+  "5h": "5h",
+  credits: "Credits",
+  month: "Month",
+  plan: "Plan",
+};
+
+export function gaugeTitle(account: string, label: string): string {
+  return `${ACCOUNT_NAMES[account] ?? account} · ${WINDOW_NAMES[label] ?? label}`;
+}
+
 /** Expands a leading `~` against `home` (preferences do not expand it). */
 export function expandTilde(path: string, home: string): string {
   if (path === "~") return home;
