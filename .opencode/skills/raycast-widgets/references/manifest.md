@@ -52,7 +52,7 @@ Declared per extension, command, or widget; read with the Preferences API (`getP
 
 Extra per type: `checkbox` needs `label`; `dropdown` needs `data: [{ title, value }]`. Group checkboxes by giving only the first a `title`.
 
-**Secrets:** tokens/passwords go in `password` preferences or OAuth storage — never in source. The Store guidelines require credentials via the preferences API, and hardcoded keys are rejected in review.
+**Secrets:** tokens/passwords go in `password` preferences or OAuth storage — never in source. The Store guidelines require credentials via the preferences API; keys committed in source are a review rejection risk.
 
 ## File structure (widget-relevant)
 
