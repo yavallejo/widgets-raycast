@@ -25,8 +25,11 @@ export interface SqliteDeps {
 const defaultDeps: SqliteDeps = {
   execFile: (cmd, args) =>
     new Promise((resolve, reject) => {
-      execFile(cmd, args, { maxBuffer: 1 << 24 }, (err, stdout) =>
-        err ? reject(err) : resolve(stdout),
+      execFile(
+        cmd,
+        args,
+        { maxBuffer: 1 << 24, timeout: 8000 },
+        (err, stdout) => (err ? reject(err) : resolve(stdout)),
       );
     }),
 };

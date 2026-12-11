@@ -46,8 +46,13 @@ export interface CredentialExecDeps {
 const defaultDeps: CredentialExecDeps = {
   execFile: (cmd, args) =>
     new Promise((resolve, reject) => {
-      execFile(cmd, args, { maxBuffer: 1 << 20 }, (err, stdout) =>
-        err ? reject(err) : resolve(stdout),
+      // hard timeout: an unapproved Keychain ACL can block on a GUI prompt;
+      // a background run must degrade to stale, never hang toward 30s
+      execFile(
+        cmd,
+        args,
+        { maxBuffer: 1 << 20, timeout: 8000 },
+        (err, stdout) => (err ? reject(err) : resolve(stdout)),
       );
     }),
 };

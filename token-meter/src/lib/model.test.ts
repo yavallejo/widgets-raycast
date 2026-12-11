@@ -71,4 +71,12 @@ describe("expandTilde", () => {
   it("leaves absolute paths untouched", () => {
     expect(expandTilde("/tmp/x", "/Users/yan")).toBe("/tmp/x");
   });
+  it("expands $HOME and ${HOME} prefixes", () => {
+    expect(expandTilde("$HOME/.claude-yan", "/Users/yan")).toBe(
+      "/Users/yan/.claude-yan",
+    );
+    expect(expandTilde("${HOME}/.claude-fps", "/Users/yan")).toBe(
+      "/Users/yan/.claude-fps",
+    );
+  });
 });

@@ -82,22 +82,14 @@ async function readClaudeAccount(
 
 async function gather(prefs: Prefs): Promise<Readings> {
   const now = new Date();
-  const [yan, fps] = await Promise.all([
+  // all four readers concurrent: worst case ≈ max(15s fetch, 8s exec),
+  // never a 30+ s sequential chain → no refresh timeout
+  const [yan, fps, local, zen] = await Promise.all([
     readClaudeAccount(prefs, "yan"),
     readClaudeAccount(prefs, "fps"),
+    readOpenCodeMonth(OC_DB, now).catch(() => null),
+    zenGauge(prefs.opencodeConsoleKey ?? "", now).catch(() => null),
   ]);
-  let local: Readings["opencode"]["local"] = null;
-  try {
-    local = await readOpenCodeMonth(OC_DB, now);
-  } catch {
-    local = null;
-  }
-  let zen: GaugeSpec | null = null;
-  try {
-    zen = await zenGauge(prefs.opencodeConsoleKey ?? "", now);
-  } catch {
-    zen = null;
-  }
   return {
     yan,
     fps,

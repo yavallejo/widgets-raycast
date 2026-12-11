@@ -175,14 +175,49 @@ describe("composeGauges", () => {
     expect(yan?.tooltip).toContain("resets");
   });
 
-  it("stale placeholders keep provider icons too", () => {
+  it("stale placeholders keep provider icons and show identity + short hint", () => {
     const r: Readings = {
       yan: { ok: false, reason: "auth" },
       fps: ok(disabledUsage, "fps"),
       opencode: { zen: null, local: null, hasKey: false },
     };
     const g = composeGauges(r, PREFS, NOW, { claude: "https://claude.ai" });
-    expect(g.find((x) => x.id === "yan-5h")?.icon).toBe("https://claude.ai");
+    const stale = g.find((x) => x.id === "yan-5h");
+    expect(stale?.icon).toBe("https://claude.ai");
+    // ring+icon hides title → identity must survive on-card with the failure hint
+    expect(stale?.subtitle).toBe("Yan · 5h — token expired");
+    expect(stale?.tooltip).toMatch(/renew/i);
+  });
+
+  it("200 with zero usable windows → honest stale pair, not a vanished account", () => {
+    const r: Readings = {
+      yan: { ok: true, gauges: [] },
+      fps: ok(disabledUsage, "fps"),
+      opencode: { zen: null, local: null, hasKey: false },
+    };
+    const g = composeGauges(r, PREFS, NOW);
+    expect(g.find((x) => x.id === "yan-weekly")?.isStale).toBe(true);
+    expect(g.find((x) => x.id === "yan-weekly")?.subtitle).toMatch(/windows/i);
+    expect(g.some((x) => x.id === "fps-weekly")).toBe(true);
+  });
+
+  it("zen expired key never hides behind local data — hint reaches the tooltip", () => {
+    const staleZen: GaugeSpec = {
+      id: "opencode-plan",
+      title: "OpenCode · Plan",
+      value: "—",
+      isStale: true,
+      subtitle: "API key invalid — update Preferences",
+    };
+    const r: Readings = {
+      yan: ok(disabledUsage, "yan"),
+      fps: ok(disabledUsage, "fps"),
+      opencode: { zen: staleZen, local: localMonth, hasKey: true },
+    };
+    const g = composeGauges(r, PREFS, NOW);
+    const oc = g.find((x) => x.id === "opencode-month");
+    expect(oc?.value).toBe("4.5K"); // local data still shown
+    expect(`${oc?.tooltip}${oc?.subtitle}`).toMatch(/key/i); // with the expiry hint present
   });
 });
 

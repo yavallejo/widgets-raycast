@@ -5,8 +5,12 @@
   "description": "See remaining usage across your AI accounts — Claude personal, Claude work, and OpenCode — at a glance in Root Search.",
   "icon": "meter.png",
   "author": "yan_vallejo",
-  "platforms": ["macOS"],
-  "categories": ["Developer Tools"],
+  "platforms": [
+    "macOS"
+  ],
+  "categories": [
+    "Developer Tools"
+  ],
   "license": "MIT",
   "commands": [],
   "widgets": [
@@ -91,5 +95,6 @@
     "build": "ray build -e dist",
     "lint": "ray lint",
     "test": "vitest run --passWithNoTests"
-  }
+  },
+  "version": "1.0.0"
 }

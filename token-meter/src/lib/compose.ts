@@ -5,7 +5,7 @@ import { formatTokens, gaugeTitle, type GaugeSpec } from "./model";
 import type { OpenCodeMonth } from "./opencodeLocal";
 import { zenGauge } from "./opencodeZen";
 
-export type ClaudeFailReason = "auth" | "keychain" | "network";
+export type ClaudeFailReason = "auth" | "keychain" | "network" | "shape";
 
 export type ClaudeRead =
   { ok: true; gauges: GaugeSpec[] } | { ok: false; reason: ClaudeFailReason };
@@ -46,23 +46,44 @@ function withActions(g: GaugeSpec, url: string): GaugeSpec {
   };
 }
 
-function placeholders(acct: string, reason: ClaudeFailReason): GaugeSpec[] {
-  const hint =
-    reason === "auth"
-      ? "token expired — open claude once to renew"
-      : reason === "keychain"
-        ? "Keychain blocked — approve access, or open claude once"
-        : "unreachable — retried on refresh";
-  return (["weekly", "5h"] as const).map((key) => ({
-    id: `${acct}-${key}`,
-    title: gaugeTitle(acct, key),
-    value: "—",
-    isStale: true,
-    subtitle: hint,
-  }));
+const LONG_HINTS: Record<ClaudeFailReason, string> = {
+  auth: "token expired — open claude once to renew",
+  keychain: "Keychain blocked — approve access, or open claude once",
+  network: "unreachable — retried on refresh",
+  shape: "no windows in response — endpoint changed?",
+};
+const SHORT_HINTS: Record<ClaudeFailReason, string> = {
+  auth: "token expired",
+  keychain: "keychain blocked",
+  network: "unreachable",
+  shape: "no windows in response",
+};
+
+/**
+ * Stale placeholder pair. With a provider icon the card hides the title, so the
+ * compact form carries identity + short hint in the subtitle (review I1).
+ */
+function placeholders(
+  acct: string,
+  reason: ClaudeFailReason,
+  compact: boolean,
+): GaugeSpec[] {
+  return (["weekly", "5h"] as const).map((key) => {
+    const title = gaugeTitle(acct, key);
+    return {
+      id: `${acct}-${key}`,
+      title,
+      value: "—",
+      isStale: true,
+      subtitle: compact
+        ? `${title} — ${SHORT_HINTS[reason]}`
+        : LONG_HINTS[reason],
+      tooltip: compact ? LONG_HINTS[reason] : SHORT_HINTS[reason],
+    };
+  });
 }
 
-function monthGauge(local: OpenCodeMonth): GaugeSpec {
+function monthGauge(local: OpenCodeMonth, zenHint?: string): GaugeSpec {
   return {
     id: "opencode-month",
     title: gaugeTitle("opencode", "month"),
@@ -71,7 +92,7 @@ function monthGauge(local: OpenCodeMonth): GaugeSpec {
     color: "blue",
     tooltip: `in ${formatTokens(local.inputTokens)} · out ${formatTokens(local.outputTokens)} · cache ${formatTokens(
       local.cacheReadTokens + local.cacheWriteTokens,
-    )}`,
+    )}${zenHint ? ` · ${zenHint}` : ""}`,
   };
 }
 
@@ -92,12 +113,20 @@ export function composeGauges(
   let live = false;
 
   const pushClaude = (acct: "yan" | "fps", read: ClaudeRead) => {
-    if (read.ok) {
+    const compact = Boolean(icons.claude);
+    if (read.ok && read.gauges.length > 0) {
       live = true;
       out.push(...read.gauges.map((g) => withActions(g, LINKS.claude)));
+    } else if (read.ok) {
+      // 200 but no usable windows (undocumented endpoint drift) → honest stale, NOT live
+      out.push(
+        ...placeholders(acct, "shape", compact).map((g) =>
+          withActions(g, LINKS.claude),
+        ),
+      );
     } else {
       out.push(
-        ...placeholders(acct, read.reason).map((g) =>
+        ...placeholders(acct, read.reason, compact).map((g) =>
           withActions(g, LINKS.claude),
         ),
       );
@@ -114,7 +143,8 @@ export function composeGauges(
       out.push(withActions(zen, LINKS.opencode));
     } else if (local && local.total > 0) {
       live = true;
-      out.push(withActions(monthGauge(local), LINKS.opencode));
+      const zenHint = zen && zen.isStale ? zen.subtitle : undefined;
+      out.push(withActions(monthGauge(local, zenHint), LINKS.opencode));
     } else if (hasKey) {
       out.push(
         withActions(

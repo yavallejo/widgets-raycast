@@ -78,10 +78,12 @@ export function gaugeTitle(account: string, label: string): string {
   return `${ACCOUNT_NAMES[account] ?? account} · ${WINDOW_NAMES[label] ?? label}`;
 }
 
-/** Expands a leading `~` against `home` (preferences do not expand it). */
+/** Expands a leading `~`, `$HOME/` or `${HOME}/` against `home` (prefs do not expand). */
 export function expandTilde(path: string, home: string): string {
-  if (path === "~") return home;
-  if (path.startsWith("~/"))
-    return `${home.replace(/\/$/, "")}${path.slice(1)}`;
+  const h = home.replace(/\/$/, "");
+  if (path === "~") return h;
+  if (path.startsWith("~/")) return `${h}${path.slice(1)}`;
+  if (path.startsWith("$HOME/")) return `${h}${path.slice(5)}`;
+  if (path.startsWith("${HOME}/")) return `${h}${path.slice(7)}`;
   return path;
 }
