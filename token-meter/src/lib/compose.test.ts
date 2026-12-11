@@ -266,6 +266,6 @@ describe("formatMonthDetails", () => {
         },
         opencode: localMonth,
       }),
-    ).toBe("yan 100 · fps 10 · oc 4.5K");
+    ).toBe("Yan 100 · FPS 10 · OpenCode 4.5K");
   });
 });

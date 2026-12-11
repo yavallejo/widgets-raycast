@@ -217,7 +217,7 @@ export function formatMonthDetails(m: MonthTotals): string {
 /** One-line compact summary usable as a showHUD title (v2 HUD has no markdown). */
 export function hudMonthSummary(m: MonthTotals): string {
   const t = (x: { total: number } | null) => (x ? formatTokens(x.total) : "—");
-  return `yan ${t(m.yan)} · fps ${t(m.fps)} · oc ${t(m.opencode)}`;
+  return `Yan ${t(m.yan)} · FPS ${t(m.fps)} · OpenCode ${t(m.opencode)}`;
 }
 
 // re-export for convenience of gather wiring in the widget
