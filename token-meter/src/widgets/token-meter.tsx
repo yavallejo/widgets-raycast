@@ -8,7 +8,7 @@ import {
   showHUD,
   Widget,
 } from "@raycast/api";
-import { useCachedPromise } from "@raycast/utils";
+import { getFavicon, useCachedPromise } from "@raycast/utils";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
@@ -161,7 +161,12 @@ export default function WidgetTokenMeter() {
     );
   }
 
-  const gauges = data ? composeGauges(data, visible, new Date()) : [];
+  const gauges = data
+    ? composeGauges(data, visible, new Date(), {
+        claude: "https://claude.ai",
+        opencode: "https://opencode.ai",
+      })
+    : [];
 
   return (
     <Widget.Gauges
@@ -195,6 +200,7 @@ export default function WidgetTokenMeter() {
           subtitle={g.subtitle}
           tooltip={g.tooltip}
           isStale={g.isStale}
+          icon={g.icon ? getFavicon(g.icon) : undefined}
           color={g.color ? COLOR_MAP[g.color] : undefined}
           actions={gaugeActions(g.actions)}
         />

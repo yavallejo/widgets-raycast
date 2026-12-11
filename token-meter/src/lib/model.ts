@@ -12,6 +12,8 @@ export interface GaugeSpec {
   fraction?: number;
   /** "green" | "orange" | "red" — mapped to Color.* in the UI layer */
   color?: "green" | "orange" | "red" | "blue";
+  /** provider site URL — UI resolves it with getFavicon into the ring */
+  icon?: string;
   subtitle?: string;
   tooltip?: string;
   isStale?: boolean;

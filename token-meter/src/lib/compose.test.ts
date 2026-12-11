@@ -149,6 +149,41 @@ describe("composeGauges", () => {
       expect(g.actions?.some((a) => a.kind === "open")).toBe(true);
     }
   });
+
+  it("attaches provider icons when supplied (claude accounts + opencode items)", () => {
+    const r: Readings = {
+      yan: ok(disabledUsage, "yan"),
+      fps: ok(enabledUsage, "fps"),
+      opencode: { zen: zenGaugeSpec, local: localMonth, hasKey: true },
+    };
+    const g = composeGauges(r, PREFS, NOW, {
+      claude: "https://claude.ai",
+      opencode: "https://opencode.ai",
+    });
+    expect(g.find((x) => x.id === "yan-weekly")?.icon).toBe(
+      "https://claude.ai",
+    );
+    expect(g.find((x) => x.id === "fps-credits")?.icon).toBe(
+      "https://claude.ai",
+    );
+    expect(g.find((x) => x.id === "opencode-plan")?.icon).toBe(
+      "https://opencode.ai",
+    );
+    // ring+icon hides the title → identity must survive in the subtitle, details in tooltip
+    const yan = g.find((x) => x.id === "yan-weekly");
+    expect(yan?.subtitle).toBe("yan · weekly");
+    expect(yan?.tooltip).toContain("resets");
+  });
+
+  it("stale placeholders keep provider icons too", () => {
+    const r: Readings = {
+      yan: { ok: false, reason: "auth" },
+      fps: ok(disabledUsage, "fps"),
+      opencode: { zen: null, local: null, hasKey: false },
+    };
+    const g = composeGauges(r, PREFS, NOW, { claude: "https://claude.ai" });
+    expect(g.find((x) => x.id === "yan-5h")?.icon).toBe("https://claude.ai");
+  });
 });
 
 describe("formatMonthDetails", () => {

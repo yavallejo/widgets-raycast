@@ -85,6 +85,7 @@ export function composeGauges(
   readings: Readings,
   prefs: ComposePrefs,
   now: Date,
+  icons: { claude?: string; opencode?: string } = {},
 ): GaugeSpec[] {
   void now;
   const out: GaugeSpec[] = [];
@@ -143,7 +144,22 @@ export function composeGauges(
     }
   }
 
-  return live ? out : [];
+  if (!live) return [];
+  const iconFor = (id: string) =>
+    id.startsWith("opencode") ? icons.opencode : icons.claude;
+  return out.map((g) => {
+    const icon = g.icon ?? iconFor(g.id);
+    if (!icon) return g;
+    // ring+icon renders value+subtitle and HIDES the title → keep the account
+    // identity visible by moving it to the subtitle; details go to the tooltip.
+    if (g.isStale) return { ...g, icon };
+    return {
+      ...g,
+      icon,
+      subtitle: g.title,
+      tooltip: [g.tooltip, g.subtitle].filter(Boolean).join(" · "),
+    };
+  });
 }
 
 export interface MonthTotals {
