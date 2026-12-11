@@ -1,0 +1,41 @@
+# AGENTS.md — widgets-raycast
+
+Workspace for building Raycast widget extensions (Root Search cards). The specialist workflow lives in:
+
+- **Agent:** `.opencode/agents/raycast-widgets.md` — select with `/agent` or invoke as subagent.
+- **Skill:** `.opencode/skills/raycast-widgets/` — `SKILL.md` spine + `references/` (widget-api, lifecycle, manifest, patterns, checklist). Load it with the skill tool (`id: raycast-widgets`) for any widget work.
+- **Evals:** `.opencode/skills/raycast-widgets/evals/evals.md` — regression scenarios for the agent/skill.
+
+## Stack
+
+- **TypeScript (strict) + React 19 (TSX)** rendered by Raycast to native UI — no DOM, no CSS.
+- **Node ≥ 22**, npm.
+- `@raycast/api` (templates, actions, OAuth, storage) and `@raycast/utils` (`useCachedPromise`, `useFetch`, hooks) — all data fetching goes through these hooks.
+- Each extension is its own npm package with the manifest in `package.json` (`widgets[]` → `src/widgets/<name>.tsx`).
+
+## Commands (per extension)
+
+| Task | Command |
+| --- | --- |
+| Develop with hot reload into Raycast | `npm run dev` (`ray develop`) |
+| Lint | `npm run lint` (`ray lint`) |
+| Full build + type-check | `npm run build` (`ray build -e dist`) |
+| Scaffold new extension | `npx @raycast/api@latest init` |
+| Publish (only when explicitly asked) | `npx @raycast/api@latest publish` |
+
+No global `ray` CLI is installed; use `npm run` scripts or `npx`.
+
+## Conventions
+
+- Widget `name` in `widgets[]` matches `src/widgets/<name>.tsx` exactly (kebab-case).
+- Icons: 512×512 PNG in `assets/`, dark variant as `<icon>@dark.png`.
+- `title` in Title Case; every change bumps the version and adds a `CHANGELOG.md` entry.
+- Secrets only in `password` preferences or OAuth storage — never in source.
+- No runtime dependencies (CLIs/apps/packages) without asking first.
+- Verify before done: lint → build → dev with the live card tested at multiple sizes and states (see `references/checklist.md`).
+
+## Docs (source of truth)
+
+- Widgets: https://developers.raycast.com/widgets/getting-started.md · API: https://developers.raycast.com/api-reference/widget.md · Lifecycle: https://developers.raycast.com/widgets/lifecycle.md · Manifest: https://developers.raycast.com/information/manifest.md
+- Ask the docs directly: append `.md` to any page URL and add `?ask=<question>&goal=<goal>`.
+- Prior art: https://github.com/raycast/extensions
