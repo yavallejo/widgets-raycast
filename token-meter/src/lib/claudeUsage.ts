@@ -38,12 +38,18 @@ export interface FetchOpts {
   fetchFn?: typeof fetch;
 }
 
-export async function fetchClaudeUsage(token: string, opts: FetchOpts = {}): Promise<ClaudeUsage> {
+export async function fetchClaudeUsage(
+  token: string,
+  opts: FetchOpts = {},
+): Promise<ClaudeUsage> {
   const { timeoutMs = 15_000, fetchFn = fetch } = opts;
   let res: Response;
   try {
     res = await fetchFn("https://api.anthropic.com/api/oauth/usage", {
-      headers: { Authorization: `Bearer ${token}`, "anthropic-beta": "oauth-2025-04-20" },
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "anthropic-beta": "oauth-2025-04-20",
+      },
       signal: AbortSignal.timeout(timeoutMs),
     });
   } catch {
@@ -54,7 +60,12 @@ export async function fetchClaudeUsage(token: string, opts: FetchOpts = {}): Pro
   return (await res.json()) as ClaudeUsage;
 }
 
-function windowGauge(accountId: string, key: "weekly" | "5h", w: UsageWindow, now: Date): GaugeSpec | null {
+function windowGauge(
+  accountId: string,
+  key: "weekly" | "5h",
+  w: UsageWindow,
+  now: Date,
+): GaugeSpec | null {
   const util = typeof w.utilization === "number" ? w.utilization : null;
   if (util === null) return null;
   const reset = formatReset(w.resets_at ?? null, now);
@@ -70,16 +81,29 @@ function windowGauge(accountId: string, key: "weekly" | "5h", w: UsageWindow, no
 }
 
 /** Windows + conditional credits for one Claude account → ordered GaugeSpec[] (weekly first). */
-export function toGauges(usage: ClaudeUsage, accountId: string, now: Date): GaugeSpec[] {
+export function toGauges(
+  usage: ClaudeUsage,
+  accountId: string,
+  now: Date,
+): GaugeSpec[] {
   const gauges: GaugeSpec[] = [];
-  const weekly = usage.seven_day ? windowGauge(accountId, "weekly", usage.seven_day, now) : null;
-  const five = usage.five_hour ? windowGauge(accountId, "5h", usage.five_hour, now) : null;
+  const weekly = usage.seven_day
+    ? windowGauge(accountId, "weekly", usage.seven_day, now)
+    : null;
+  const five = usage.five_hour
+    ? windowGauge(accountId, "5h", usage.five_hour, now)
+    : null;
   if (weekly) gauges.push(weekly);
   if (five) gauges.push(five);
 
   const extra = usage.extra_usage;
-  if (extra?.is_enabled && typeof extra.monthly_limit === "number" && extra.monthly_limit > 0) {
-    const used = typeof extra.used_credits === "number" ? extra.used_credits : 0;
+  if (
+    extra?.is_enabled &&
+    typeof extra.monthly_limit === "number" &&
+    extra.monthly_limit > 0
+  ) {
+    const used =
+      typeof extra.used_credits === "number" ? extra.used_credits : 0;
     const limit = extra.monthly_limit; // minor units (cents, exponent 2)
     const leftC = Math.max(0, limit - used);
     gauges.push({

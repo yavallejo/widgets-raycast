@@ -4,7 +4,7 @@
   "title": "Token Meter",
   "description": "See remaining usage across your AI accounts — Claude personal, Claude work, and OpenCode — at a glance in Root Search.",
   "icon": "meter.png",
-  "author": "yanvallejo",
+  "author": "yan_vallejo",
   "platforms": ["macOS"],
   "categories": ["Developer Tools"],
   "license": "MIT",

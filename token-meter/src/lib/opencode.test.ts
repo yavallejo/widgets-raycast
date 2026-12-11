@@ -12,7 +12,13 @@ const dir = mkdtempSync(join(tmpdir(), "oc-db-"));
 const v2Path = join(dir, "v2.db");
 const legacyPath = join(dir, "legacy.db");
 
-function v2row(createdMs: number, input: number, output: number, cacheR: number, cost: number) {
+function v2row(
+  createdMs: number,
+  input: number,
+  output: number,
+  cacheR: number,
+  cost: number,
+) {
   return `INSERT INTO session_v2 (id, time_created, cost, tokens_input, tokens_output, tokens_reasoning, tokens_cache_read, tokens_cache_write)
            VALUES ('s${createdMs}', ${createdMs}, ${cost}, ${input}, ${output}, 0, ${cacheR}, 0);`;
 }
@@ -54,7 +60,9 @@ describe("readOpenCodeMonth", () => {
     expect(r.costUsd).toBeCloseTo(0.4);
   });
   it("missing db → NoDbError", async () => {
-    await expect(readOpenCodeMonth(join(dir, "nope.db"), NOW)).rejects.toThrow(NoDbError);
+    await expect(readOpenCodeMonth(join(dir, "nope.db"), NOW)).rejects.toThrow(
+      NoDbError,
+    );
   });
 });
 
@@ -67,13 +75,17 @@ describe("zenGauge", () => {
     expect(await zenGauge("", NOW)).toBeNull();
   });
   it("401 → stale gauge pointing at Preferences", async () => {
-    const g = await zenGauge("k", NOW, { fetchFn: stubFetch(401, {}) as never });
+    const g = await zenGauge("k", NOW, {
+      fetchFn: stubFetch(401, {}) as never,
+    });
     expect(g?.isStale).toBe(true);
     expect(g?.subtitle).toMatch(/key/i);
     expect(g?.id).toBe("opencode-plan");
   });
   it("tolerates unknown 200 shapes: gauge present but honestly stale", async () => {
-    const g = await zenGauge("k", NOW, { fetchFn: stubFetch(200, { weird: [1, 2, { deep: true }] }) as never });
+    const g = await zenGauge("k", NOW, {
+      fetchFn: stubFetch(200, { weird: [1, 2, { deep: true }] }) as never,
+    });
     expect(g).not.toBeNull();
     expect(g?.isStale).toBe(true);
     expect(g?.value).toBe("—");

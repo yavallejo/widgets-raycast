@@ -42,17 +42,26 @@ export function pctLeft(utilPct: number): number {
 }
 
 /** "2026-12-12T01:00:00Z" + tz → localized h:mm; null when there is no date. */
-export function formatReset(iso: string | null | undefined, now: Date, timeZone?: string): string | null {
+export function formatReset(
+  iso: string | null | undefined,
+  now: Date,
+  timeZone?: string,
+): string | null {
   if (!iso) return null;
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return null;
   void now;
-  return new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit", timeZone }).format(date);
+  return new Intl.DateTimeFormat(undefined, {
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone,
+  }).format(date);
 }
 
 /** Expands a leading `~` against `home` (preferences do not expand it). */
 export function expandTilde(path: string, home: string): string {
   if (path === "~") return home;
-  if (path.startsWith("~/")) return `${home.replace(/\/$/, "")}${path.slice(1)}`;
+  if (path.startsWith("~/"))
+    return `${home.replace(/\/$/, "")}${path.slice(1)}`;
   return path;
 }

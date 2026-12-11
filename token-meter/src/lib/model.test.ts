@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { expandTilde, formatReset, formatTokens, pctLeft, severityFor } from "./model";
+import {
+  expandTilde,
+  formatReset,
+  formatTokens,
+  pctLeft,
+  severityFor,
+} from "./model";
 
 describe("formatTokens", () => {
   it("compacts millions with one decimal", () => {
@@ -41,16 +47,26 @@ describe("pctLeft", () => {
 
 describe("formatReset", () => {
   it("renders 12-hour time with minutes", () => {
-    expect(formatReset("2026-12-12T01:00:00Z", new Date("2026-12-11T00:00:00Z"), "UTC")).toContain("1:00");
+    expect(
+      formatReset(
+        "2026-12-12T01:00:00Z",
+        new Date("2026-12-11T00:00:00Z"),
+        "UTC",
+      ),
+    ).toContain("1:00");
   });
   it("null when there is no reset date", () => {
-    expect(formatReset(null, new Date("2026-12-11T00:00:00Z"), "UTC")).toBeNull();
+    expect(
+      formatReset(null, new Date("2026-12-11T00:00:00Z"), "UTC"),
+    ).toBeNull();
   });
 });
 
 describe("expandTilde", () => {
   it("expands ~ against home", () => {
-    expect(expandTilde("~/.claude-yan", "/Users/yan")).toBe("/Users/yan/.claude-yan");
+    expect(expandTilde("~/.claude-yan", "/Users/yan")).toBe(
+      "/Users/yan/.claude-yan",
+    );
   });
   it("leaves absolute paths untouched", () => {
     expect(expandTilde("/tmp/x", "/Users/yan")).toBe("/tmp/x");

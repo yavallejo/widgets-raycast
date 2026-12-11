@@ -11,7 +11,11 @@ const projects = join(root, "projects");
 const nested = join(projects, "projA", "sess1", "subagents");
 mkdirSync(nested, { recursive: true });
 
-function asst(ts: string, u: Partial<Record<string, number>>, extra: Record<string, unknown> = {}) {
+function asst(
+  ts: string,
+  u: Partial<Record<string, number>>,
+  extra: Record<string, unknown> = {},
+) {
   return JSON.stringify({
     type: "assistant",
     timestamp: ts,
@@ -30,18 +34,36 @@ function asst(ts: string, u: Partial<Record<string, number>>, extra: Record<stri
 writeFileSync(
   join(projects, "projA", "sess1.jsonl"),
   [
-    asst("2026-12-05T10:00:00Z", { input_tokens: 100, output_tokens: 250, cache_read_input_tokens: 3000, cache_creation_input_tokens: 500 }),
+    asst("2026-12-05T10:00:00Z", {
+      input_tokens: 100,
+      output_tokens: 250,
+      cache_read_input_tokens: 3000,
+      cache_creation_input_tokens: 500,
+    }),
     "NOT JSON — junk line must be skipped",
     asst("2026-11-30T23:00:00Z", { input_tokens: 99999, output_tokens: 999 }), // previous month — excluded
-    asst("2026-12-06T10:00:00Z", { input_tokens: 777, output_tokens: 777 }, { isSidechain: true }), // duplicated subagent turn — excluded
-    JSON.stringify({ type: "user", timestamp: "2026-12-06T10:00:00Z", message: { role: "user" } }),
+    asst(
+      "2026-12-06T10:00:00Z",
+      { input_tokens: 777, output_tokens: 777 },
+      { isSidechain: true },
+    ), // duplicated subagent turn — excluded
+    JSON.stringify({
+      type: "user",
+      timestamp: "2026-12-06T10:00:00Z",
+      message: { role: "user" },
+    }),
     "",
   ].join("\n") + "\n",
 );
 
 writeFileSync(
   join(nested, "agent-x.jsonl"), // depth 3 from projects
-  asst("2026-12-09T10:00:00Z", { input_tokens: 1, output_tokens: 2, cache_read_input_tokens: 3, cache_creation_input_tokens: 4 }) + "\n",
+  asst("2026-12-09T10:00:00Z", {
+    input_tokens: 1,
+    output_tokens: 2,
+    cache_read_input_tokens: 3,
+    cache_creation_input_tokens: 4,
+  }) + "\n",
 );
 
 afterAll(() => rmSync(root, { recursive: true, force: true }));

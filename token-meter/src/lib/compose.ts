@@ -7,12 +7,17 @@ import { zenGauge } from "./opencodeZen";
 
 export type ClaudeFailReason = "auth" | "keychain" | "network";
 
-export type ClaudeRead = { ok: true; gauges: GaugeSpec[] } | { ok: false; reason: ClaudeFailReason };
+export type ClaudeRead =
+  { ok: true; gauges: GaugeSpec[] } | { ok: false; reason: ClaudeFailReason };
 
 export interface Readings {
   yan: ClaudeRead;
   fps: ClaudeRead;
-  opencode: { zen: GaugeSpec | null; local: OpenCodeMonth | null; hasKey: boolean };
+  opencode: {
+    zen: GaugeSpec | null;
+    local: OpenCodeMonth | null;
+    hasKey: boolean;
+  };
 }
 
 export interface ComposePrefs {
@@ -32,7 +37,11 @@ function withActions(g: GaugeSpec, url: string): GaugeSpec {
     ...g,
     actions: [
       { kind: "open", title: "Open usage page", url },
-      { kind: "copy", title: "Copy detail", content: `${g.title}: ${g.value}${g.subtitle ? ` (${g.subtitle})` : ""}` },
+      {
+        kind: "copy",
+        title: "Copy detail",
+        content: `${g.title}: ${g.value}${g.subtitle ? ` (${g.subtitle})` : ""}`,
+      },
     ],
   };
 }
@@ -72,7 +81,11 @@ function monthGauge(local: OpenCodeMonth): GaugeSpec {
  * placeholder pair (never a crash); opencode prefers zen > local month >
  * honest placeholder; when NOTHING produced live data → [] (empty state).
  */
-export function composeGauges(readings: Readings, prefs: ComposePrefs, now: Date): GaugeSpec[] {
+export function composeGauges(
+  readings: Readings,
+  prefs: ComposePrefs,
+  now: Date,
+): GaugeSpec[] {
   void now;
   const out: GaugeSpec[] = [];
   let live = false;
@@ -82,7 +95,11 @@ export function composeGauges(readings: Readings, prefs: ComposePrefs, now: Date
       live = true;
       out.push(...read.gauges.map((g) => withActions(g, LINKS.claude)));
     } else {
-      out.push(...placeholders(acct, read.reason).map((g) => withActions(g, LINKS.claude)));
+      out.push(
+        ...placeholders(acct, read.reason).map((g) =>
+          withActions(g, LINKS.claude),
+        ),
+      );
     }
   };
 
@@ -100,14 +117,26 @@ export function composeGauges(readings: Readings, prefs: ComposePrefs, now: Date
     } else if (hasKey) {
       out.push(
         withActions(
-          { id: "opencode-month", title: "opencode · month", value: "—", isStale: true, subtitle: "usage unreachable — check API key (Preferences)" },
+          {
+            id: "opencode-month",
+            title: "opencode · month",
+            value: "—",
+            isStale: true,
+            subtitle: "usage unreachable — check API key (Preferences)",
+          },
           LINKS.opencode,
         ),
       );
     } else {
       out.push(
         withActions(
-          { id: "opencode-month", title: "opencode · month", value: "—", isStale: true, subtitle: "add Console API key (Preferences) for plan %" },
+          {
+            id: "opencode-month",
+            title: "opencode · month",
+            value: "—",
+            isStale: true,
+            subtitle: "add Console API key (Preferences) for plan %",
+          },
           LINKS.opencode,
         ),
       );

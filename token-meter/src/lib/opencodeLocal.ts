@@ -25,7 +25,9 @@ export interface SqliteDeps {
 const defaultDeps: SqliteDeps = {
   execFile: (cmd, args) =>
     new Promise((resolve, reject) => {
-      execFile(cmd, args, { maxBuffer: 1 << 24 }, (err, stdout) => (err ? reject(err) : resolve(stdout)));
+      execFile(cmd, args, { maxBuffer: 1 << 24 }, (err, stdout) =>
+        err ? reject(err) : resolve(stdout),
+      );
     }),
 };
 
@@ -37,7 +39,9 @@ function query(table: string, monthStart: number): string {
 }
 
 function parseRow(out: string): OpenCodeMonth {
-  const [sessions, input, output, cacheRead, cacheWrite, cost] = (out.trim().split("\n")[0] ?? "").split("|");
+  const [sessions, input, output, cacheRead, cacheWrite, cost] = (
+    out.trim().split("\n")[0] ?? ""
+  ).split("|");
   const inputTokens = Number(input) || 0;
   const outputTokens = Number(output) || 0;
   const cacheReadTokens = Number(cacheRead) || 0;
@@ -66,12 +70,22 @@ export async function readOpenCodeMonth(
   const monthStart = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1);
   let out: string;
   try {
-    out = await deps.execFile("sqlite3", ["-readonly", dbPath, query("session_v2", monthStart)]);
+    out = await deps.execFile("sqlite3", [
+      "-readonly",
+      dbPath,
+      query("session_v2", monthStart),
+    ]);
   } catch {
     try {
-      out = await deps.execFile("sqlite3", ["-readonly", dbPath, query("session", monthStart)]);
+      out = await deps.execFile("sqlite3", [
+        "-readonly",
+        dbPath,
+        query("session", monthStart),
+      ]);
     } catch {
-      throw new Error("Failed to read OpenCode database (locked, missing, or schema changed)");
+      throw new Error(
+        "Failed to read OpenCode database (locked, missing, or schema changed)",
+      );
     }
   }
   return parseRow(out);

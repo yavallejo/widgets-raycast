@@ -1,11 +1,26 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-import { fetchClaudeUsage, toGauges, UsageAuthError, UsageUnavailable } from "./claudeUsage";
+import {
+  fetchClaudeUsage,
+  toGauges,
+  UsageAuthError,
+  UsageUnavailable,
+} from "./claudeUsage";
 
 const NOW = new Date("2026-12-11T12:00:00Z");
-const enabled = JSON.parse(readFileSync(new URL("../fixtures/claudeUsage.json", import.meta.url), "utf8"));
-const disabled = JSON.parse(readFileSync(new URL("../fixtures/claudeUsageDisabled.json", import.meta.url), "utf8"));
+const enabled = JSON.parse(
+  readFileSync(
+    new URL("../fixtures/claudeUsage.json", import.meta.url),
+    "utf8",
+  ),
+);
+const disabled = JSON.parse(
+  readFileSync(
+    new URL("../fixtures/claudeUsageDisabled.json", import.meta.url),
+    "utf8",
+  ),
+);
 
 describe("toGauges", () => {
   it("yan (credits disabled): weekly first, 61% left, fraction .39", () => {
@@ -39,19 +54,31 @@ describe("toGauges", () => {
 });
 
 function stubFetch(status: number, body: unknown = {}) {
-  return async () => ({ status, ok: status >= 200 && status < 300, json: async () => body });
+  return async () => ({
+    status,
+    ok: status >= 200 && status < 300,
+    json: async () => body,
+  });
 }
 
 describe("fetchClaudeUsage", () => {
   it("401 → UsageAuthError with the renew hint", async () => {
-    await expect(fetchClaudeUsage("t", { fetchFn: stubFetch(401) as never })).rejects.toThrow(UsageAuthError);
-    await expect(fetchClaudeUsage("t", { fetchFn: stubFetch(401) as never })).rejects.toThrow(/renew/);
+    await expect(
+      fetchClaudeUsage("t", { fetchFn: stubFetch(401) as never }),
+    ).rejects.toThrow(UsageAuthError);
+    await expect(
+      fetchClaudeUsage("t", { fetchFn: stubFetch(401) as never }),
+    ).rejects.toThrow(/renew/);
   });
   it("429 → UsageUnavailable", async () => {
-    await expect(fetchClaudeUsage("t", { fetchFn: stubFetch(429) as never })).rejects.toThrow(UsageUnavailable);
+    await expect(
+      fetchClaudeUsage("t", { fetchFn: stubFetch(429) as never }),
+    ).rejects.toThrow(UsageUnavailable);
   });
   it("200 returns the parsed body", async () => {
-    await expect(fetchClaudeUsage("t", { fetchFn: stubFetch(200, enabled) as never })).resolves.toMatchObject({
+    await expect(
+      fetchClaudeUsage("t", { fetchFn: stubFetch(200, enabled) as never }),
+    ).resolves.toMatchObject({
       seven_day: { utilization: 17 },
     });
   });

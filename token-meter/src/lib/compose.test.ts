@@ -2,7 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import type { ClaudeUsage } from "./claudeUsage";
 import { toGauges } from "./claudeUsage";
-import { composeGauges, formatMonthDetails, hudMonthSummary, type Readings } from "./compose";
+import {
+  composeGauges,
+  formatMonthDetails,
+  hudMonthSummary,
+  type Readings,
+} from "./compose";
 import type { GaugeSpec } from "./model";
 
 const NOW = new Date("2026-12-11T12:00:00Z");
@@ -26,8 +31,19 @@ const zenGaugeSpec: GaugeSpec = {
   fraction: 0.45,
   isStale: false,
 };
-const localMonth = { inputTokens: 1000, outputTokens: 500, cacheReadTokens: 3000, cacheWriteTokens: 0, costUsd: 1.2, sessions: 3, total: 4500 };
-const ok = (u: ClaudeUsage, acct: string): Readings["yan"] => ({ ok: true, gauges: toGauges(u, acct, NOW) });
+const localMonth = {
+  inputTokens: 1000,
+  outputTokens: 500,
+  cacheReadTokens: 3000,
+  cacheWriteTokens: 0,
+  costUsd: 1.2,
+  sessions: 3,
+  total: 4500,
+};
+const ok = (u: ClaudeUsage, acct: string): Readings["yan"] => ({
+  ok: true,
+  gauges: toGauges(u, acct, NOW),
+});
 
 describe("composeGauges", () => {
   it("happy path: pinned order across accounts", () => {
@@ -53,7 +69,14 @@ describe("composeGauges", () => {
       opencode: { zen: null, local: localMonth, hasKey: false },
     };
     const g = composeGauges(r, PREFS, NOW);
-    expect(g.map((x) => x.id)).toEqual(["yan-weekly", "yan-5h", "fps-weekly", "fps-5h", "fps-credits", "opencode-month"]);
+    expect(g.map((x) => x.id)).toEqual([
+      "yan-weekly",
+      "yan-5h",
+      "fps-weekly",
+      "fps-5h",
+      "fps-credits",
+      "opencode-month",
+    ]);
     expect(g[0].isStale).toBe(true);
     expect(g[0].subtitle).toMatch(/renew/i);
     expect(g[2].isStale ?? false).toBe(false);
@@ -68,7 +91,13 @@ describe("composeGauges", () => {
       opencode: { zen: zenGaugeSpec, local: localMonth, hasKey: true },
     };
     const g = composeGauges(r, PREFS, NOW);
-    expect(g.map((x) => x.id)).toEqual(["yan-weekly", "yan-5h", "fps-weekly", "fps-5h", "opencode-plan"]);
+    expect(g.map((x) => x.id)).toEqual([
+      "yan-weekly",
+      "yan-5h",
+      "fps-weekly",
+      "fps-5h",
+      "opencode-plan",
+    ]);
     expect(g[2].isStale).toBe(true);
   });
 
@@ -94,13 +123,27 @@ describe("composeGauges", () => {
   });
 
   it("toggles hide accounts", () => {
-    const r: Readings = { yan: ok(disabledUsage, "yan"), fps: ok(enabledUsage, "fps"), opencode: { zen: null, local: localMonth, hasKey: false } };
-    const g = composeGauges(r, { ...PREFS, showYan: false, showOpenCode: false }, NOW);
-    expect(g.every((x) => !x.id.startsWith("yan") && !x.id.startsWith("opencode"))).toBe(true);
+    const r: Readings = {
+      yan: ok(disabledUsage, "yan"),
+      fps: ok(enabledUsage, "fps"),
+      opencode: { zen: null, local: localMonth, hasKey: false },
+    };
+    const g = composeGauges(
+      r,
+      { ...PREFS, showYan: false, showOpenCode: false },
+      NOW,
+    );
+    expect(
+      g.every((x) => !x.id.startsWith("yan") && !x.id.startsWith("opencode")),
+    ).toBe(true);
   });
 
   it("every gauge carries stable id + at least an open action", () => {
-    const r: Readings = { yan: ok(disabledUsage, "yan"), fps: ok(enabledUsage, "fps"), opencode: { zen: null, local: localMonth, hasKey: false } };
+    const r: Readings = {
+      yan: ok(disabledUsage, "yan"),
+      fps: ok(enabledUsage, "fps"),
+      opencode: { zen: null, local: localMonth, hasKey: false },
+    };
     for (const g of composeGauges(r, PREFS, NOW)) {
       expect(g.id).toBeTruthy();
       expect(g.actions?.some((a) => a.kind === "open")).toBe(true);
@@ -111,8 +154,20 @@ describe("composeGauges", () => {
 describe("formatMonthDetails", () => {
   it("lists three accounts with token totals and opencode cost", () => {
     const t = formatMonthDetails({
-      yan: { inputTokens: 10, outputTokens: 20, cacheReadTokens: 30, cacheWriteTokens: 40, total: 100 },
-      fps: { inputTokens: 1, outputTokens: 2, cacheReadTokens: 3, cacheWriteTokens: 4, total: 10 },
+      yan: {
+        inputTokens: 10,
+        outputTokens: 20,
+        cacheReadTokens: 30,
+        cacheWriteTokens: 40,
+        total: 100,
+      },
+      fps: {
+        inputTokens: 1,
+        outputTokens: 2,
+        cacheReadTokens: 3,
+        cacheWriteTokens: 4,
+        total: 10,
+      },
       opencode: localMonth,
     });
     expect(t).toContain("claude-yan");
@@ -125,8 +180,20 @@ describe("formatMonthDetails", () => {
   it("renders one-line compact totals for the HUD title", () => {
     expect(
       hudMonthSummary({
-        yan: { inputTokens: 10, outputTokens: 20, cacheReadTokens: 30, cacheWriteTokens: 40, total: 100 },
-        fps: { inputTokens: 1, outputTokens: 2, cacheReadTokens: 3, cacheWriteTokens: 4, total: 10 },
+        yan: {
+          inputTokens: 10,
+          outputTokens: 20,
+          cacheReadTokens: 30,
+          cacheWriteTokens: 40,
+          total: 100,
+        },
+        fps: {
+          inputTokens: 1,
+          outputTokens: 2,
+          cacheReadTokens: 3,
+          cacheWriteTokens: 4,
+          total: 10,
+        },
         opencode: localMonth,
       }),
     ).toBe("yan 100 · fps 10 · oc 4.5K");

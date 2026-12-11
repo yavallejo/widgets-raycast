@@ -12,7 +12,13 @@ export interface ZenOpts {
 }
 
 /** The Zen endpoint is undocumented; prefer the widest window with a numeric utilization. */
-const WINDOW_KEYS = ["month", "weekly", "seven_day", "week", "five_hour"] as const;
+const WINDOW_KEYS = [
+  "month",
+  "weekly",
+  "seven_day",
+  "week",
+  "five_hour",
+] as const;
 
 const UNKNOWN: GaugeSpec = {
   id: "opencode-plan",
@@ -23,7 +29,11 @@ const UNKNOWN: GaugeSpec = {
 };
 
 /** Plan gauge for OpenCode; null when no key is configured (item omitted from the card). */
-export async function zenGauge(key: string, now: Date, opts: ZenOpts = {}): Promise<GaugeSpec | null> {
+export async function zenGauge(
+  key: string,
+  now: Date,
+  opts: ZenOpts = {},
+): Promise<GaugeSpec | null> {
   if (!key) return null;
   const fetchFn = opts.fetchFn ?? fetch;
   let body: Record<string, unknown>;
@@ -40,7 +50,12 @@ export async function zenGauge(key: string, now: Date, opts: ZenOpts = {}): Prom
   }
   for (const k of WINDOW_KEYS) {
     const w = body?.[k] as WindowLike | undefined;
-    const util = typeof w?.utilization === "number" ? w.utilization : typeof w?.percent === "number" ? w.percent : null;
+    const util =
+      typeof w?.utilization === "number"
+        ? w.utilization
+        : typeof w?.percent === "number"
+          ? w.percent
+          : null;
     if (util === null) continue;
     const reset = formatReset(w?.resets_at ?? null, now);
     return {

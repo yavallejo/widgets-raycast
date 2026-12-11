@@ -48,8 +48,17 @@ function monthStartUtc(now: Date): number {
  * Only `assistant` entries count; `isSidechain` copies are skipped (subagent logs
  * live as their own files); malformed lines are ignored.
  */
-export async function readClaudeMonth(configDirAbs: string, now: Date): Promise<ClaudeMonth> {
-  const result: ClaudeMonth = { inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0, total: 0 };
+export async function readClaudeMonth(
+  configDirAbs: string,
+  now: Date,
+): Promise<ClaudeMonth> {
+  const result: ClaudeMonth = {
+    inputTokens: 0,
+    outputTokens: 0,
+    cacheReadTokens: 0,
+    cacheWriteTokens: 0,
+    total: 0,
+  };
   const projectsDir = join(configDirAbs, "projects");
   if (!existsSync(projectsDir)) return result;
 
@@ -66,14 +75,20 @@ export async function readClaudeMonth(configDirAbs: string, now: Date): Promise<
     }
     for (const line of content.split("\n")) {
       if (!line.trim()) continue;
-      let entry: { type?: string; timestamp?: string; isSidechain?: boolean; message?: { usage?: Usage } };
+      let entry: {
+        type?: string;
+        timestamp?: string;
+        isSidechain?: boolean;
+        message?: { usage?: Usage };
+      };
       try {
         entry = JSON.parse(line);
       } catch {
         continue;
       }
       if (entry.type !== "assistant" || entry.isSidechain) continue;
-      if (!entry.timestamp || new Date(entry.timestamp).getTime() < start) continue;
+      if (!entry.timestamp || new Date(entry.timestamp).getTime() < start)
+        continue;
       const u = entry.message?.usage;
       if (!u) continue;
       result.inputTokens += u.input_tokens ?? 0;
@@ -82,6 +97,10 @@ export async function readClaudeMonth(configDirAbs: string, now: Date): Promise<
       result.cacheWriteTokens += u.cache_creation_input_tokens ?? 0;
     }
   }
-  result.total = result.inputTokens + result.outputTokens + result.cacheReadTokens + result.cacheWriteTokens;
+  result.total =
+    result.inputTokens +
+    result.outputTokens +
+    result.cacheReadTokens +
+    result.cacheWriteTokens;
   return result;
 }

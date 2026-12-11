@@ -1,12 +1,32 @@
-import { Action, ActionPanel, Color, copyTextToClipboard, getPreferenceValues, Icon, showHUD, Widget } from "@raycast/api";
+import {
+  Action,
+  ActionPanel,
+  Color,
+  copyTextToClipboard,
+  getPreferenceValues,
+  Icon,
+  showHUD,
+  Widget,
+} from "@raycast/api";
 import { useCachedPromise } from "@raycast/utils";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
 import { readClaudeToken } from "../lib/credentials";
 import { readClaudeMonth } from "../lib/claudeLocal";
-import { fetchClaudeUsage, toGauges, UsageAuthError, UsageUnavailable } from "../lib/claudeUsage";
-import { composeGauges, formatMonthDetails, hudMonthSummary, type ClaudeRead, type Readings } from "../lib/compose";
+import {
+  fetchClaudeUsage,
+  toGauges,
+  UsageAuthError,
+  UsageUnavailable,
+} from "../lib/claudeUsage";
+import {
+  composeGauges,
+  formatMonthDetails,
+  hudMonthSummary,
+  type ClaudeRead,
+  type Readings,
+} from "../lib/compose";
 import { expandTilde, type GaugeSpec } from "../lib/model";
 import { readOpenCodeMonth } from "../lib/opencodeLocal";
 import { zenGauge } from "../lib/opencodeZen";
@@ -31,10 +51,17 @@ const DEFAULT_DIRS = { yan: "~/.claude-yan", fps: "~/.claude-fps" };
 const OC_DB = join(homedir(), ".local/share/opencode/opencode.db");
 
 function claudeDir(prefs: Prefs, account: "yan" | "fps"): string {
-  return expandTilde(prefs[account === "yan" ? "claudeYanDir" : "claudeFpsDir"] || DEFAULT_DIRS[account], homedir());
+  return expandTilde(
+    prefs[account === "yan" ? "claudeYanDir" : "claudeFpsDir"] ||
+      DEFAULT_DIRS[account],
+    homedir(),
+  );
 }
 
-async function readClaudeAccount(prefs: Prefs, accountId: "yan" | "fps"): Promise<ClaudeRead> {
+async function readClaudeAccount(
+  prefs: Prefs,
+  accountId: "yan" | "fps",
+): Promise<ClaudeRead> {
   let token: string;
   try {
     token = await readClaudeToken(claudeDir(prefs, accountId));
@@ -55,7 +82,10 @@ async function readClaudeAccount(prefs: Prefs, accountId: "yan" | "fps"): Promis
 
 async function gather(prefs: Prefs): Promise<Readings> {
   const now = new Date();
-  const [yan, fps] = await Promise.all([readClaudeAccount(prefs, "yan"), readClaudeAccount(prefs, "fps")]);
+  const [yan, fps] = await Promise.all([
+    readClaudeAccount(prefs, "yan"),
+    readClaudeAccount(prefs, "fps"),
+  ]);
   let local: Readings["opencode"]["local"] = null;
   try {
     local = await readOpenCodeMonth(OC_DB, now);
@@ -68,7 +98,11 @@ async function gather(prefs: Prefs): Promise<Readings> {
   } catch {
     zen = null;
   }
-  return { yan, fps, opencode: { zen, local, hasKey: Boolean(prefs.opencodeConsoleKey) } };
+  return {
+    yan,
+    fps,
+    opencode: { zen, local, hasKey: Boolean(prefs.opencodeConsoleKey) },
+  };
 }
 
 function gaugeActions(actions: GaugeSpec["actions"]) {
@@ -77,9 +111,17 @@ function gaugeActions(actions: GaugeSpec["actions"]) {
     <ActionPanel>
       {actions.map((a, i) =>
         a.kind === "open" ? (
-          <Action.OpenInBrowser key={`${a.kind}-${i}`} title={a.title} url={a.url} />
+          <Action.OpenInBrowser
+            key={`${a.kind}-${i}`}
+            title={a.title}
+            url={a.url}
+          />
         ) : (
-          <Action.CopyToClipboard key={`${a.kind}-${i}`} title={a.title} content={a.content ?? ""} />
+          <Action.CopyToClipboard
+            key={`${a.kind}-${i}`}
+            title={a.title}
+            content={a.content ?? ""}
+          />
         ),
       )}
     </ActionPanel>
@@ -95,7 +137,11 @@ export default function WidgetTokenMeter() {
   };
   const { data, isLoading, revalidate } = useCachedPromise(
     (yanDir?: string, fpsDir?: string, ocKey?: string) =>
-      gather({ claudeYanDir: yanDir, claudeFpsDir: fpsDir, opencodeConsoleKey: ocKey }),
+      gather({
+        claudeYanDir: yanDir,
+        claudeFpsDir: fpsDir,
+        opencodeConsoleKey: ocKey,
+      }),
     [prefs.claudeYanDir, prefs.claudeFpsDir, prefs.opencodeConsoleKey],
     { keepPreviousData: true },
   );
@@ -107,8 +153,12 @@ export default function WidgetTokenMeter() {
       readClaudeMonth(claudeDir(prefs, "fps"), now).catch(() => null),
       readOpenCodeMonth(OC_DB, now).catch(() => null),
     ]);
-    await copyTextToClipboard({ text: formatMonthDetails({ yan, fps, opencode: oc }) });
-    await showHUD(hudMonthSummary({ yan, fps, opencode: oc }) + " · copied details");
+    await copyTextToClipboard({
+      text: formatMonthDetails({ yan, fps, opencode: oc }),
+    });
+    await showHUD(
+      hudMonthSummary({ yan, fps, opencode: oc }) + " · copied details",
+    );
   }
 
   const gauges = data ? composeGauges(data, visible, new Date()) : [];
@@ -118,8 +168,16 @@ export default function WidgetTokenMeter() {
       isLoading={isLoading}
       actions={
         <ActionPanel>
-          <Action title="Refresh Now" icon={Icon.ArrowClockwise} onAction={revalidate} />
-          <Action title="Local month details" icon={Icon.List} onAction={localDetails} />
+          <Action
+            title="Refresh Now"
+            icon={Icon.ArrowClockwise}
+            onAction={revalidate}
+          />
+          <Action
+            title="Local Month Details"
+            icon={Icon.List}
+            onAction={localDetails}
+          />
         </ActionPanel>
       }
     >
