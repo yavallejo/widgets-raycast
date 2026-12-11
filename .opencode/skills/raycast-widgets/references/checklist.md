@@ -34,6 +34,8 @@ Gate every widget before saying "done":
 | Card stuck showing old data / "Loading…" forever | `isLoading` never became `false` (unhandled error, Suspense); or run hit the 30s timeout → "Widget refresh timed out" |
 | Render fails entirely, "Show Widget Error" | Missing required prop; item actions without `id`; duplicate ids |
 | Toast "This widget action has expired" | Card re-rendered and the item lost that action — expected; keep ids stable across renders |
+| Card shows "Set Up Extension" / "Complete setup to see live data." and never runs | A **required preference is empty** — Enter on the card (or its action panel) opens settings and fill it in |
+| Widget absent from Manage Widgets | `npm run dev` not running or build failed; a widget whose source file is missing fails with "Missing widget entry point" |
 | "… cannot open feedback or setup UI automatically" | `showToast`/OAuth/etc. called during load instead of from an action |
 | Widget action did nothing / widget stopped | Banned action type (`Push`/`SubmitForm`/`PickDate`) or action exceeded ~30s |
 | Chart line joins a gap you wanted | Used `NaN`/omission instead of `null` value |

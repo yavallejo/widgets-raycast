@@ -66,7 +66,7 @@ my-extension/
 └── CHANGELOG.md          # bump on every change (semver in package.json too)
 ```
 
-Scaffold quickly: `npx @raycast/api@latest init` (choose the "Extension" template; add the `widgets` array manually) — or copy the layout of widget-bearing extensions in `github.com/raycast/extensions`.
+Scaffold quickly: the in-app **Create Extension** command (https://developers.raycast.com/basics/create-your-first-extension.md), or `npm init raycast-extension -t <template-name>` for an Extension Boilerplate (https://developers.raycast.com/information/developer-tools/templates.md) — then add the `widgets` array manually. Or copy the layout of widget-bearing extensions in `github.com/raycast/extensions`.
 
 ## Sources
 

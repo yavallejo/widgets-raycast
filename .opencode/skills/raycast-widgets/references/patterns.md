@@ -8,19 +8,28 @@ TypeScript strict + React 19 (TSX). **No DOM/CSS** — `Widget.*` elements rende
 // src/widgets/top-stories.tsx  — manifest: { "name": "top-stories", "interval": "15m" }
 import { Action, ActionPanel, Icon, Widget } from "@raycast/api";
 import { useFetch } from "@raycast/utils";
+import { useEffect } from "react";
 
-type Story = { id: number; title: string; url: string; score: number };
+type Story = { objectID: string; title: string; url: string | null; points: number };
+type Response = { hits: Story[] };
+// Algolia HN: one request → 12 story objects (Firebase needs one per story)
+const API = "https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=12";
+const VISIBLE_REFRESH_MS = 60_000; // interval only covers the hidden state
 
 export default function WidgetTopStories() {
-  const { data, isLoading } = useFetch<Story[]>(
-    "https://hacker-news.firebaseio.com/v0/topstories.json"
-  ); // swap for your real endpoint; useCachedPromise for custom clients
+  const { data, isLoading, refresh } = useFetch<Response>(API); // useCachedPromise for custom clients
 
-  const stories = (data ?? []).slice(0, 12); // widget cap
+  // Visible card: refresh on your own timer — return cleanup so it stops when hidden
+  useEffect(() => {
+    const t = setInterval(() => void refresh(), VISIBLE_REFRESH_MS);
+    return () => clearInterval(t);
+  }, [refresh]);
+
+  const stories = data?.hits ?? []; // ≤12; rank order kept — narrow cards drop the tail
   return (
     <Widget.List
       isLoading={isLoading}
-      layout={Widget.List.Layout.Rows}
+      layout={Widget.List.Layout.Rows} // rows: 3–9 items/page across sizes; tiles: 1–4
       actions={
         <ActionPanel>
           <Action.OpenInBrowser title="Open Hacker News" url="https://news.ycombinator.com" />
@@ -30,13 +39,13 @@ export default function WidgetTopStories() {
       <Widget.EmptyState title="No stories" subtitle="Check your connection and retry" />
       {stories.map((s) => (
         <Widget.List.Item
-          key={String(s.id)}
-          id={String(s.id)}
+          key={s.objectID}
+          id={s.objectID} // stable unique id — never the array index
           title={s.title}
-          accessories={[{ text: `${s.score}`, icon: Icon.ArrowUp }]}
+          accessories={[{ text: `${s.points}`, icon: Icon.ArrowUp, tooltip: "Points" }]}
           actions={
             <ActionPanel>
-              <Action.OpenInBrowser url={s.url} />
+              <Action.OpenInBrowser url={s.url ?? `https://news.ycombinator.com/item?id=${s.objectID}`} />
             </ActionPanel>
           }
         />
@@ -51,36 +60,59 @@ export default function WidgetTopStories() {
 ## (b) Signed-out → sign-in action (OAuth only from actions)
 
 ```tsx
-import { Action, ActionPanel, Icon, Widget } from "@raycast/api";
-import { OAuthService } from "@raycast/api"; // or your token-in-header flow
-import { useAuthToken } from "@raycast/utils"; // null until authorized
+import { Action, ActionPanel, Icon, OAuth, Widget } from "@raycast/api";
+import { useEffect, useState } from "react";
 
-const service = new OAuthService({ /* endpoints, clientId */ });
+const client = new OAuth.PKCEClient({
+  redirectMethod: OAuth.RedirectMethod.Web, // register the raycast.com redirect URI with your provider
+  providerName: "MyProvider",
+  providerIcon: "provider.png",
+  description: "Connect your account",
+});
+
+async function signIn(): Promise<string> {
+  const authRequest = await client.authorizationRequest({
+    endpoint: "https://provider.example/oauth/authorize",
+    clientId: "your-client-id",
+    scope: "read",
+  });
+  const { authorizationCode } = await client.authorize(authRequest); // opens the OAuth overlay
+  const res = await fetch("https://provider.example/oauth/token", {
+    method: "POST",
+    body: new URLSearchParams({
+      client_id: authRequest.clientId, code: authorizationCode,
+      code_verifier: authRequest.codeVerifier, grant_type: "authorization_code",
+      redirect_uri: authRequest.redirectURI,
+    }),
+  });
+  const tokens = (await res.json()) as OAuth.TokenResponse;
+  await client.setTokens(tokens); // logout preference appears automatically once stored
+  return tokens.accessToken;
+}
 
 export default function WidgetIssues() {
-  const token = useAuthToken(service.id); // reading/refreshing a stored token is allowed on load
-  const { data, isLoading } = useFetch<Issues>(API, { headers: token ? { Authorization: `Bearer ${token}` } : undefined });
-  const items = data?.items ?? [];
-
-  return (
-    <Widget.List isLoading={isLoading}
-      actions={<ActionPanel>
-        {!token ? (
-          <Action title="Sign In" icon={Icon.Person}
-            onAction={async () => { await service.authorization(); /* load happens on rerun */ }} />
-        ) : (
-          <Action.OpenInBrowser title="Open Issues" url={URL} />
-        )}
-      </ActionPanel>}>
-      {/* signed-out and empty reuse the SAME template + empty state */}
-      <Widget.EmptyState title={token ? "No issues" : "Signed out"} subtitle={token ? "You're all caught up" : "Sign in to see your issues"} />
-      {items.map((i) => <Widget.List.Item key={i.id} id={i.id} title={i.title} />)}
-    </Widget.List>
-  );
+  const [token, setToken] = useState<string>();
+  const [isLoading, setIsLoading] = useState(true);
+  useEffect(() => {
+    // reading/refreshing a stored token IS allowed on load
+    client.getTokens().then((t) => { setToken(t?.accessToken); setIsLoading(false); });
+  }, []);
+  if (!token) {
+    return (
+      <Widget.List isLoading={isLoading} actions={
+        <ActionPanel>
+          <Action title="Sign In" icon={Icon.Person} onAction={async () => setToken(await signIn())} />
+        </ActionPanel>
+      }>
+        <Widget.EmptyState title="Signed out" subtitle="Sign in to see your issues" />
+      </Widget.List>
+    );
+  }
+  return <Issues token={token} />; // fetch with Authorization: Bearer <token>; reload happens on rerun
 }
 ```
 
-Never call `service.authorization()` (interactive) outside an action. If the user cancels, Raycast restarts the widget and the sign-in action is there again.
+Rules: never start `authorize()` outside an action (throws during automatic runs). Signed-out and empty reuse the SAME template + empty state. If the user cancels, Raycast restarts the widget so Sign In is available again. `@raycast/utils`'s `OAuthService` is the wrapper alternative for `useAuthorization`-style flows in commands — for widgets, the docs example above is canonical.
 
 ## (c) Open the full list from a widget
 

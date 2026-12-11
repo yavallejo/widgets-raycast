@@ -63,6 +63,13 @@ Widgets use the normal OAuth API with one rule: **only start authorization from 
 - Signed-out: render the same template with no items + a signed-out `Widget.EmptyState` + a sign-in action. After authorizing, load data again in the same action.
 - If the user cancels authorization, Raycast restarts the widget so the sign-in action is available again.
 
+## Preferences
+
+- Widget preferences work like command preferences: the widget inherits extension preferences and can override entries with the same `name`; read them with `getPreferenceValues` — the generated type is `Preferences.Widgets.<WidgetName>` (e.g. `Preferences.Widgets.TopStories`).
+- **A widget with unfilled *required* preferences never runs.** Its card shows "Set Up Extension" and "Complete setup to see live data."; Enter opens its settings. Adding the widget does not prompt for them.
+- Users edit them in **Manage Widgets** or the extension settings page (the card's **Configure Widget** action opens it). `openCommandPreferences()` opens the widget's prefs, `openExtensionPreferences()` the extension's — **from an action only**.
+- Changing preferences restarts the extension's widgets.
+
 ## Errors
 
 - An error thrown while rendering, or an unhandled promise rejection, **stops the widget**; the card marks it couldn't refresh with a "Show Widget Error" action. Raycast retries when the card is shown or its interval comes up.
