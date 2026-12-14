@@ -44,9 +44,13 @@ export function buildTasksUrl(site: string, meId: number): string {
   return `https://${apiHost(site)}/projects/api/v3/tasks.json?${params.toString()}`;
 }
 
-/** Web-app hash route. Unverified until first live dev run (see skill). */
+/**
+ * Task deep link on the app path route, observed live
+ * (https://desk.frontporchsolutions.com/app/tasks/{id}); the legacy
+ * /#tasks/{id} hash guess superseded.
+ */
 export function taskUrl(site: string, taskId: number): string {
-  return `https://${apiHost(site)}/#tasks/${taskId}`;
+  return `https://${apiHost(site)}/app/tasks/${taskId}`;
 }
 
 /** Site root — overflow path for tasks hidden by the 12-item card cap. */

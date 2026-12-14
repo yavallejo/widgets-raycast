@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.3] - 2026-12-14
+
+### Fixed
+
+- Task deep link now uses the app path route `/app/tasks/{id}`
+  (observed live) instead of the legacy `/#tasks/{id}` hash guess.
+
 ## [1.0.2] - 2026-12-14
 
 ### Fixed

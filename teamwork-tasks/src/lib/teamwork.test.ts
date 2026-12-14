@@ -41,8 +41,8 @@ describe("urls", () => {
     expect(u.searchParams.get("fields[users]")).toContain("firstName");
   });
 
-  it("taskUrl uses the web-app hash route", () => {
-    expect(taskUrl("foo", 7)).toBe("https://foo.teamwork.com/#tasks/7");
+  it("taskUrl uses the app path route (observed live)", () => {
+    expect(taskUrl("foo", 7)).toBe("https://foo.teamwork.com/app/tasks/7");
   });
 
   it("siteUrl is the site root (overflow path)", () => {
@@ -52,7 +52,7 @@ describe("urls", () => {
   it("custom-domain host is used as-is for API and web URLs", () => {
     const host = "desk.frontporchsolutions.com";
     expect(meUrl(host)).toBe(`https://${host}/projects/api/v3/me.json`);
-    expect(taskUrl(host, 49499477)).toBe(`https://${host}/#tasks/49499477`);
+    expect(taskUrl(host, 49499477)).toBe(`https://${host}/app/tasks/49499477`);
     expect(siteUrl(host)).toBe(`https://${host}/`);
     expect(buildTasksUrl(host, 7)).toContain(
       `https://${host}/projects/api/v3/tasks.json?`,

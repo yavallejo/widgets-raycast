@@ -68,15 +68,17 @@ never chain pages inside the widget's 30s budget without a cap.
 `fields[type]=a,b` restricts returned fields per type (V3 only).
 Keep `id` in every field list or relationships/`included` maps break.
 
-## Task web URL (unverified pattern)
+## Task web URL (observed live)
 
-The API returns no URL field. The web app's hash route pattern used by
-`teamwork-tasks` is:
+The API returns no URL field. The app path route used by
+`teamwork-tasks`, observed live 2026-12-14 on a custom-domain
+installation:
 
 ```
-https://{site}.teamwork.com/#tasks/{taskId}
+https://{apiHost}/app/tasks/{taskId}
 ```
 
-Verify on the first live dev run ("Open task" action actually lands on
-the task). If it misses, fix the one helper (`taskUrl`) — don't guess
-a second pattern into other files. Status: **pending live verification**.
+(e.g. `https://desk.frontporchsolutions.com/app/tasks/49499477`).
+This supersedes the earlier legacy `/#tasks/{taskId}` hash guess,
+which was never verified. Keep the pattern in the one `taskUrl`
+helper.
