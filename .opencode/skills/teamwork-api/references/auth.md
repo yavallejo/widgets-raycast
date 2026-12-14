@@ -15,10 +15,16 @@ Authorization: Basic base64("{apiToken}:password")
 Buffer.from(`${token}:password`, "utf8").toString("base64")
 ```
 
-Known ambiguity: older Teamwork examples use a literal `x`/`X` as the
-password segment. The guide's wording is the authority; if the first
-live request returns 401, retry with `:x` and record which one the
-server accepted (in this file) before shipping.
+Known ambiguity, now resolved client-side: older Teamwork examples use
+a literal `x` as the password segment. Live test 2026-12-11 returned
+**401 for `:password`** (projects site, token from the profile
+"API & Mobile" tab), so `fetchMyTasks` tries `:password` on `/me`,
+retries once with `:x` on 401, reuses the winning header for the tasks
+call, and only then surfaces "Token rejected". If both fail, the token
+itself is wrong for this API — prime suspect: a **Teamwork Desk** API
+key (also under a Desk "API & Mobile" tab) used against the projects
+API. Projects tokens come from the profile on
+`{company}.teamwork.com`, Desk keys from `desk.{company}.com`.
 
 `Authorization: Bearer {token}` is documented **only** for OAuth 2.0
 (registered app via Developer Portal). Do not use Bearer with a
@@ -51,13 +57,19 @@ never be committed, logged, or shown in a toast.
 
 Normalize `site`: trim, strip scheme and trailing slashes, strip a
 trailing `.teamwork.com`, lowercase. Result is the `{site}` host prefix.
-Then **validate**: a usable site is a bare subdomain
-(`/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/`). Anything still containing a dot
-after normalization would build a nonsense API host — surface an
-"Invalid site" empty state instead of fetching. Trap observed live
-(2026-12-11): users paste the **Teamwork Desk** URL
-(`https://desk.{company}.com/app/home`); Desk is a different product.
-The projects site is `{company}.teamwork.com`.
+Then **validate and resolve the host**: a bare subdomain maps to
+`{sub}.teamwork.com`, but a full hostname is used **as-is**
+(`apiHost`). Installations served from a custom domain have no usable
+bare subdomain — observed live 2026-12-14: the Teamwork.com app (incl.
+`/app/tasks/{id}`) served from `desk.{company}.com`, while the guessed
+canonical subdomain was a different tenant (401 "Token rejected", and
+login there fails). Unauthenticated probes cannot confirm a tenant:
+`*.teamwork.com` returns 401 for any subdomain, real or invented.
+Validation is hostname-shape only (labels of letters/digits/hyphens,
+no leading/trailing hyphen or dot) — surface an "Invalid site" empty
+state instead of fetching when it fails. Never append
+`.teamwork.com` to a dotted host: that builds a nonsense host under
+someone else's tenant namespace.
 
 ## Failure mapping
 

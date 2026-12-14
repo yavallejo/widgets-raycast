@@ -31,10 +31,10 @@ interface Prefs {
 
 interface MyTasksData {
   tasks: Awaited<ReturnType<typeof fetchMyTasks>>["tasks"];
-  usersById: Map<number, TeamworkUser>;
+  usersById: Record<number, TeamworkUser>;
 }
 
-const EMPTY: MyTasksData = { tasks: [], usersById: new Map() };
+const EMPTY: MyTasksData = { tasks: [], usersById: {} };
 
 const BUCKET_LABEL: Record<BucketKind, string> = {
   late: "Late",
@@ -73,7 +73,7 @@ export default function WidgetMyTasks() {
   const emptyState = siteInvalid ? (
     <Widget.EmptyState
       title="Invalid site"
-      subtitle="Use yourcompany or https://yourcompany.teamwork.com (projects site, not Desk)"
+      subtitle="Paste yourcompany or your full Teamwork URL (custom domains work)"
     />
   ) : !configured ? (
     <Widget.EmptyState
@@ -128,7 +128,7 @@ export default function WidgetMyTasks() {
       {emptyState}
       {items.map(({ task, bucket }) => {
         const people = task.assigneeUserIds
-          .map((id) => data?.usersById.get(id))
+          .map((id) => data?.usersById[id])
           .filter((u): u is TeamworkUser => Boolean(u));
         const label = peopleLabel(people);
         const head = BUCKET_LABEL[bucket];

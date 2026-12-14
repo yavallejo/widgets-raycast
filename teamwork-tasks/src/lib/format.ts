@@ -1,22 +1,35 @@
 import { parseDueDate, type BucketKind } from "./grouping";
 
-/** Accepts "foo", "https://foo.teamwork.com/", "foo.teamwork.com/path" -> "foo". */
+/**
+ * Accepts "foo", "https://foo.teamwork.com/", "foo.teamwork.com/path",
+ * or a full custom-domain URL -> bare subdomain or full hostname.
+ */
 export function normalizeSite(input: string): string {
   return input
     .trim()
     .toLowerCase()
     .replace(/^https?:\/\//, "")
     .split("/")[0]
+    .split(":")[0]
     .replace(/\.teamwork\.com$/, "");
 }
 
 /**
- * A usable site is a bare subdomain. Anything still containing a dot
- * after normalization (e.g. the Desk host `desk.frontporchsolutions.com`)
- * would produce a nonsense API host — reject it up front instead.
+ * A usable site is a bare subdomain OR a full hostname. Installations
+ * served from a custom domain (e.g. desk.frontporchsolutions.com, which
+ * serves the Teamwork.com app) have no usable bare subdomain, so a
+ * dotted host that survived normalization must be accepted as-is —
+ * rejecting it would point the API at some other tenant.
  */
 export function isValidSite(site: string): boolean {
-  return /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/.test(site);
+  return /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$/.test(
+    site,
+  );
+}
+
+/** Bare subdomain -> "{sub}.teamwork.com"; dotted host used as-is. */
+export function apiHost(site: string): string {
+  return site.includes(".") ? site : `${site}.teamwork.com`;
 }
 
 export interface PersonName {

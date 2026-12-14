@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.0.2] - 2026-12-14
+
+### Fixed
+
+- Accept a full custom-domain host as the `site` preference (installations
+  served from a custom domain have no usable bare subdomain); API and web
+  URLs are built on that host instead of assuming `{site}.teamwork.com`.
+- Retry `/me` auth once with the classic `:x` suffix after a 401 on the
+  guide-literal `:password` suffix (observed live).
+- Return `usersById` as a plain record: a `Map` does not survive the
+  widget cache serialization between runs ("usersById.get is not a
+  function" render error, observed live).
+
 ## [1.0.1] - 2026-12-11
 
 ### Fixed

@@ -1,3 +1,4 @@
+import { apiHost } from "./format";
 import type { TeamworkTask } from "./grouping";
 
 export interface TeamworkUser {
@@ -14,13 +15,17 @@ export class TeamworkAuthError extends Error {
   }
 }
 
-/** Official guide format: Basic base64("{apiToken}:password"). */
-export function basicAuthHeader(token: string): string {
-  return `Basic ${Buffer.from(`${token}:password`, "utf8").toString("base64")}`;
+/**
+ * Basic base64("{apiToken}:{suffix}"). The official guide words the
+ * suffix as literal "password"; live testing (2026-12-11) got a 401
+ * with it, so callers retry once with "x" (classic Teamwork examples).
+ */
+export function basicAuthHeader(token: string, suffix = "password"): string {
+  return `Basic ${Buffer.from(`${token}:${suffix}`, "utf8").toString("base64")}`;
 }
 
 export function meUrl(site: string): string {
-  return `https://${site}.teamwork.com/projects/api/v3/me.json`;
+  return `https://${apiHost(site)}/projects/api/v3/me.json`;
 }
 
 export function buildTasksUrl(site: string, meId: number): string {
@@ -36,17 +41,17 @@ export function buildTasksUrl(site: string, meId: number): string {
       "id,name,dueDate,status,completedAt,completedOn,assigneeUserIds,parentTaskId",
     "fields[users]": "id,firstName,lastName,avatarUrl",
   });
-  return `https://${site}.teamwork.com/projects/api/v3/tasks.json?${params.toString()}`;
+  return `https://${apiHost(site)}/projects/api/v3/tasks.json?${params.toString()}`;
 }
 
 /** Web-app hash route. Unverified until first live dev run (see skill). */
 export function taskUrl(site: string, taskId: number): string {
-  return `https://${site}.teamwork.com/#tasks/${taskId}`;
+  return `https://${apiHost(site)}/#tasks/${taskId}`;
 }
 
 /** Site root — overflow path for tasks hidden by the 12-item card cap. */
 export function siteUrl(site: string): string {
-  return `https://${site}.teamwork.com/`;
+  return `https://${apiHost(site)}/`;
 }
 
 function isRecord(v: unknown): v is Record<string, unknown> {
@@ -64,12 +69,17 @@ function strOrNull(v: unknown): string | null {
   return typeof v === "string" && v.length > 0 ? v : null;
 }
 
-/** Defensively map a tasks.json response ({tasks, included.users}) to typed data. */
+/**
+ * Defensively map a tasks.json response ({tasks, included.users}) to
+ * typed data. usersById is a plain record, NOT a Map: useCachedPromise
+ * serializes cached results to JSON between widget runs, and a Map
+ * loses .get() after restore (live Widget Error 2026-12-14).
+ */
 export function mapTasksResponse(payload: unknown): {
   tasks: TeamworkTask[];
-  usersById: Map<number, TeamworkUser>;
+  usersById: Record<number, TeamworkUser>;
 } {
-  const usersById = new Map<number, TeamworkUser>();
+  const usersById: Record<number, TeamworkUser> = {};
   if (
     isRecord(payload) &&
     isRecord(payload.included) &&
@@ -77,12 +87,12 @@ export function mapTasksResponse(payload: unknown): {
   ) {
     for (const value of Object.values(payload.included.users)) {
       if (!isRecord(value) || typeof value.id !== "number") continue;
-      usersById.set(value.id, {
+      usersById[value.id] = {
         id: value.id,
         firstName: typeof value.firstName === "string" ? value.firstName : "",
         lastName: typeof value.lastName === "string" ? value.lastName : "",
         avatarUrl: typeof value.avatarUrl === "string" ? value.avatarUrl : "",
-      });
+      };
     }
   }
 
@@ -106,9 +116,9 @@ export function mapTasksResponse(payload: unknown): {
   return { tasks, usersById };
 }
 
-async function fetchJson(url: string, token: string): Promise<unknown> {
+async function fetchJson(url: string, authHeader: string): Promise<unknown> {
   const res = await fetch(url, {
-    headers: { Authorization: basicAuthHeader(token) },
+    headers: { Authorization: authHeader },
   });
   if (res.status === 401) throw new TeamworkAuthError();
   if (!res.ok)
@@ -124,10 +134,27 @@ export async function fetchMyTasks(input: {
   token: string;
 }): Promise<{
   tasks: TeamworkTask[];
-  usersById: Map<number, TeamworkUser>;
+  usersById: Record<number, TeamworkUser>;
   meId: number;
 }> {
-  const mePayload = await fetchJson(meUrl(input.site), input.token);
+  // Auth suffix ambiguity (guide ":password" vs classic ":x"): try the
+  // guide format on /me, retry once with ":x" on 401, reuse the winner.
+  let authHeader: string | null = null;
+  let mePayload: unknown;
+  let lastAuthError: TeamworkAuthError | null = null;
+  for (const suffix of ["password", "x"]) {
+    const header = basicAuthHeader(input.token, suffix);
+    try {
+      mePayload = await fetchJson(meUrl(input.site), header);
+      authHeader = header;
+      break;
+    } catch (e) {
+      if (!(e instanceof TeamworkAuthError)) throw e;
+      lastAuthError = e;
+    }
+  }
+  if (authHeader === null) throw lastAuthError ?? new TeamworkAuthError();
+
   const person = isRecord(mePayload) ? mePayload.person : undefined;
   const meId =
     isRecord(person) && typeof person.id === "number" ? person.id : null;
@@ -136,7 +163,7 @@ export async function fetchMyTasks(input: {
 
   const tasksPayload = await fetchJson(
     buildTasksUrl(input.site, meId),
-    input.token,
+    authHeader,
   );
   const { tasks, usersById } = mapTasksResponse(tasksPayload);
   return { tasks, usersById, meId };

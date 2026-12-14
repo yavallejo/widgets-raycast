@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  apiHost,
   dueAccessoryLabel,
   isValidSite,
   normalizeSite,
@@ -83,23 +84,49 @@ describe("dueAccessoryLabel", () => {
   });
 });
 
-describe("isValidSite (bare subdomain only)", () => {
+describe("isValidSite (bare subdomain or full hostname)", () => {
   it("accepts a bare subdomain", () => {
     expect(isValidSite("frontporchsolutions")).toBe(true);
     expect(isValidSite("foo")).toBe(true);
     expect(isValidSite("my-company1")).toBe(true);
   });
 
-  it("rejects the Desk host a user might paste", () => {
+  it("accepts a full custom-domain host pasted from the app URL", () => {
     expect(
       isValidSite(
-        normalizeSite("https://desk.frontporchsolutions.com/app/home"),
+        normalizeSite(
+          "https://desk.frontporchsolutions.com/app/tasks/49499477",
+        ),
       ),
-    ).toBe(false);
+    ).toBe(true);
   });
 
-  it("rejects empty and dotted hosts", () => {
+  it("rejects empty and malformed hosts", () => {
     expect(isValidSite("")).toBe(false);
-    expect(isValidSite("foo.teamwork.com")).toBe(false);
+    expect(isValidSite(".foo.com")).toBe(false);
+    expect(isValidSite("foo.com.")).toBe(false);
+    expect(isValidSite("foo..com")).toBe(false);
+    expect(isValidSite("-foo.com")).toBe(false);
+  });
+});
+
+describe("apiHost", () => {
+  it("bare subdomain gets the teamwork.com suffix", () => {
+    expect(apiHost("foo")).toBe("foo.teamwork.com");
+  });
+
+  it("dotted host is used as-is (custom domain)", () => {
+    expect(apiHost("desk.frontporchsolutions.com")).toBe(
+      "desk.frontporchsolutions.com",
+    );
+    expect(apiHost("foo.teamwork.com")).toBe("foo.teamwork.com");
+  });
+});
+
+describe("normalizeSite custom host", () => {
+  it("strips port from pasted URL", () => {
+    expect(normalizeSite("https://desk.frontporchsolutions.com:443/app")).toBe(
+      "desk.frontporchsolutions.com",
+    );
   });
 });

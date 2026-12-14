@@ -3,7 +3,7 @@
   "name": "teamwork-tasks",
   "title": "Teamwork Tasks",
   "description": "Your pending Teamwork.com tasks in Raycast Root Search — Late, Today, and Later, with the people on each task.",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "icon": "icon.png",
   "author": "yan_vallejo",
   "platforms": [
